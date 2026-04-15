@@ -1,0 +1,77 @@
+import { motion } from "motion/react";
+
+export default function Footer() {
+  return (
+    <footer className="px-6 md:px-12 py-24 border-t border-muted">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mb-24">
+        <div>
+          <h2 className="text-5xl md:text-8xl font-display font-bold uppercase tracking-tighter mb-8">
+            Let's <br /> <span className="text-muted-foreground/30">Connect</span>
+          </h2>
+          <p className="text-xl text-muted-foreground max-w-sm mb-8">
+            Available for freelance projects and creative collaborations.
+          </p>
+          <a
+            href="mrafifirdaus1106@gmail.com"
+            className="text-2xl md:text-4xl font-display font-bold underline underline-offset-8 hover:text-muted-foreground transition-colors"
+          >
+            mrafifirdaus1106@gmail.com
+          </a>
+        </div>
+
+        <div className="flex flex-col justify-end md:items-end gap-12">
+          <div className="flex flex-wrap gap-4 md:justify-end">
+            {[
+              {
+                name: "Instagram", href: "https://www.instagram.com/rafifr_/", icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                )
+              },
+              {
+                name: "Tiktok", href: "https://www.tiktok.com/@rfiiif", icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>
+                )
+              },
+              {
+                name: "LinkedIn", href: "https://www.linkedin.com/in/rafi-firdaus-787402357/", icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                )
+              },
+              {
+                name: "Whatsapp", href: "https://wa.me/6282140857907", icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"></path></svg>
+                )
+              }
+            ].map((social) => (
+              <a
+                key={social.name}
+                href={social.href}
+                className="group flex items-center gap-3 px-5 py-4 border border-muted/50 rounded-2xl hover:bg-foreground hover:text-background transition-all duration-500 min-w-[140px]"
+              >
+                <div className="opacity-60 group-hover:opacity-100 transition-opacity uppercase font-mono">
+                  {social.icon}
+                </div>
+                <span className="text-[10px] uppercase tracking-[0.2em] font-medium">{social.name}</span>
+              </a>
+            ))}
+          </div>
+
+          <div className="text-xs text-muted-foreground uppercase tracking-widest">
+            ©  rafi Visual Identity Studio. All Rights Reserved.
+          </div>
+        </div>
+      </div>
+
+      <div className="relative overflow-hidden h-24 md:h-48 flex items-center">
+        <motion.div
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="flex whitespace-nowrap gap-12 text-[10vw] font-display font-bold uppercase tracking-tighter text-muted/20"
+        >
+          <span>Rafi Visual Portofolio</span>
+          <span>Rafi Visual Portofolio</span>
+        </motion.div>
+      </div>
+    </footer>
+  );
+}
