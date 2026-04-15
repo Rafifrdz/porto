@@ -25,7 +25,7 @@ function Home() {
         <Hero />
         
         {/* About Section - Brief */}
-        <section className="px-6 md:px-12 py-24 bg-muted/30">
+        <section id="about" className="px-6 md:px-12 py-24 bg-muted/30">
           <div className="max-w-4xl">
             <motion.p
               initial={{ opacity: 0, y: 30 }}
@@ -42,7 +42,7 @@ function Home() {
         <ProjectGrid />
 
         {/* Services Section */}
-        <section className="px-6 md:px-12 py-24 border-t border-muted">
+        <section id="services" className="px-6 md:px-12 py-24 border-t border-muted">
           <div className="mb-12">
             <span className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground block mb-4">What we do</span>
             <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tighter">Services</h2>

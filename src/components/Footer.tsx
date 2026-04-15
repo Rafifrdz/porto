@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 export default function Footer() {
   return (
-    <footer className="px-6 md:px-12 py-24 border-t border-muted">
+    <footer id="footer" className="px-6 md:px-12 py-24 border-t border-muted">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mb-24">
         <div>
           <h2 className="text-5xl md:text-8xl font-display font-bold uppercase tracking-tighter mb-8">
