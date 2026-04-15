@@ -62,9 +62,18 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.9, x: 100 }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 1.5, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative lg:-ml-48 z-10"
+          className="relative lg:-ml-48 z-10 group/hero"
         >
-          <div className="relative aspect-[3/4] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 overflow-hidden rounded-2xl bg-muted/20 border border-muted/30 group shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)]">
+          {/* Glow Effect Backdrop */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-primary/5 to-primary/10 blur-[100px] rounded-full scale-0 group-hover/hero:scale-125 opacity-0 group-hover/hero:opacity-100 transition-all duration-1000 ease-out pointer-events-none" />
+
+          <motion.div 
+            whileHover={{ 
+              borderRadius: "5rem",
+              rotate: -1,
+            }}
+            className="relative aspect-[3/4] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 overflow-hidden rounded-2xl bg-muted/20 border border-muted/30 group shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] transition-all duration-700 z-10"
+          >
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-muted-foreground/10 group-hover:text-muted-foreground/20 transition-colors duration-700">
               <div className="w-12 h-12 border border-current rounded-full flex items-center justify-center">
                 <span className="text-xl">+</span>
@@ -76,7 +85,7 @@ export default function Hero() {
             <img 
               src="/profile.jpg" 
               alt="Rafi Firdaus"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 z-0"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 z-0"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
 
@@ -108,8 +117,11 @@ export default function Hero() {
             */}
 
             {/* Decorative frame overlay */}
-            <div className="absolute inset-4 border border-white/5 pointer-events-none rounded-lg" />
-          </div>
+            <motion.div 
+              whileHover={{ borderRadius: "4rem", inset: "1rem" }}
+              className="absolute inset-4 border border-white/5 pointer-events-none rounded-lg transition-all duration-700" 
+            />
+          </motion.div>
 
           {/* Subtle label connected to image */}
           <motion.div

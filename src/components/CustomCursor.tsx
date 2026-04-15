@@ -9,8 +9,8 @@ export default function CustomCursor() {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  // Smooth springs for the cursor follow
-  const springConfig = { damping: 25, stiffness: 250 };
+  // Super-responsive springs for the cursor follow
+  const springConfig = { damping: 30, stiffness: 700, mass: 0.5 };
   const cursorX = useSpring(mouseX, springConfig);
   const cursorY = useSpring(mouseY, springConfig);
 

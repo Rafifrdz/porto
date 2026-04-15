@@ -33,6 +33,8 @@ export default function Navbar() {
         <a href="#about" className="hover:text-foreground transition-colors">About</a>
         <a href="#work" className="hover:text-foreground transition-colors">Projects</a>
         <a href="#services" className="hover:text-foreground transition-colors">Services</a>
+        <a href="#experience" className="hover:text-foreground transition-colors">Experience</a>
+        <a href="#education" className="hover:text-foreground transition-colors">Education</a>
         <a href="#footer" className="hover:text-foreground transition-colors">Contact</a>
       </div>
 
