@@ -11,6 +11,8 @@ export default function Admin() {
   const [uploading, setUploading] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loginForm, setLoginForm] = useState({ user: "", pass: "" });
 
   // Form State
   const [formData, setFormData] = useState<Partial<Project>>({
@@ -27,8 +29,25 @@ export default function Admin() {
   });
 
   useEffect(() => {
+    // Check if already logged in this session
+    const loggedIn = sessionStorage.getItem("admin_auth");
+    if (loggedIn === "true") setIsAuthenticated(true);
+    
     fetchProjects();
   }, []);
+
+  function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    const correctUser = import.meta.env.VITE_ADMIN_USER;
+    const correctPass = import.meta.env.VITE_ADMIN_PASS;
+
+    if (loginForm.user === correctUser && loginForm.pass === correctPass) {
+      setIsAuthenticated(true);
+      sessionStorage.setItem("admin_auth", "true");
+    } else {
+      alert("Username atau Password salah Jero!");
+    }
+  }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>, field: 'image' | 'gallery') {
     const files = e.target.files;
