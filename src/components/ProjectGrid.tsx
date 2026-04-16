@@ -59,16 +59,25 @@ export default function ProjectGrid() {
               <img
                 src={project.image}
                 alt={project.title}
-                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-105 group-hover:brightness-[0.7]"
               />
 
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
-                <div className="flex justify-between items-end">
-                  <div className="space-y-1">
-                    <p className="text-[10px] uppercase tracking-widest text-white/60">{project.category}</p>
-                    <h3 className="text-2xl font-display font-bold text-white uppercase tracking-tight">{project.title}</h3>
-                  </div>
-                  <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white backdrop-blur-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+              {/* Extra hover overlay for darkening */}
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500" />
+
+              {/* Permanent Gradient Overlay for readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-8">
+                <div className="flex justify-between items-end overflow-hidden">
+                  <motion.div
+                    className="space-y-1 transition-transform duration-700 ease-out group-hover:scale-110 origin-left"
+                  >
+                    <p className="text-[10px] uppercase tracking-widest text-white/70">{project.category}</p>
+                    <h3 className="text-lg md:text-2xl font-display font-bold text-white uppercase tracking-tight leading-tight max-w-[80%]">
+                      {project.title}
+                    </h3>
+                  </motion.div>
+
+                  <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white backdrop-blur-md transform translate-y-20 group-hover:translate-y-0 transition-all duration-700">
                     <ArrowUpRight className="w-5 h-5" />
                   </div>
                 </div>
