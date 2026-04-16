@@ -163,6 +163,54 @@ export default function Admin() {
     setIsFormOpen(true);
   }
 
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md p-10 rounded-[2.5rem] border border-muted/30 bg-muted/10 backdrop-blur-md"
+        >
+          <div className="text-center mb-10">
+            <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground block mb-4">Restricted Access</span>
+            <h1 className="text-4xl font-display font-bold uppercase tracking-tighter">Wong Njero</h1>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Username</label>
+              <input
+                required
+                type="text"
+                value={loginForm.user}
+                onChange={(e) => setLoginForm({ ...loginForm, user: e.target.value })}
+                className="w-full bg-muted/50 border border-muted/30 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+                placeholder="Enter username"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Password</label>
+              <input
+                required
+                type="password"
+                value={loginForm.pass}
+                onChange={(e) => setLoginForm({ ...loginForm, pass: e.target.value })}
+                className="w-full bg-muted/50 border border-muted/30 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+                placeholder="••••••••"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-foreground text-background py-5 rounded-2xl font-bold uppercase tracking-widest hover:opacity-90 transition-all active:scale-[0.98]"
+            >
+              Enter Dashboard
+            </button>
+          </form>
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
