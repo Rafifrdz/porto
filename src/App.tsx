@@ -9,6 +9,7 @@ import ProjectGrid from "@/components/ProjectGrid";
 import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
 import ProjectDetail from "@/pages/ProjectDetail";
+import Admin from "@/pages/Admin";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -243,6 +244,7 @@ export default function App() {
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Home />} />
           <Route path="/project/:id" element={<ProjectDetail />} />
+          <Route path="/wongnjero" element={<Admin />} />
         </Routes>
       </AnimatePresence>
     </div>

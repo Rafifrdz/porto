@@ -1,35 +1,41 @@
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-
-const PROJECTS = [
-  {
-    title: "Visual Identity",
-    category: "Branding",
-    image: "https://picsum.photos/800/1000?random=1",
-    link: "/project/visual-identity",
-  },
-  {
-    title: "Minimalist Web",
-    category: "Web Design",
-    image: "https://picsum.photos/800/1000?random=2",
-    link: "/project/minimalist-web",
-  },
-  {
-    title: "Editorial Design",
-    category: "Print",
-    image: "https://picsum.photos/800/1000?random=3",
-    link: "/project/editorial-design",
-  },
-  {
-    title: "Spatial Branding",
-    category: "Exhibition",
-    image: "https://picsum.photos/800/1000?random=4",
-    link: "/project/spatial-branding",
-  },
-];
+import { supabase, Project } from "@/lib/supabase";
 
 export default function ProjectGrid() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProjects() {
+      try {
+        const { data, error } = await supabase
+          .from("projects")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        setProjects(data || []);
+      } catch (error) {
+        console.error("Error fetching projects:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProjects();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="px-6 md:px-12 py-24 flex justify-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <section id="work" className="px-6 md:px-12 py-24">
       <div className="mb-12">
@@ -38,17 +44,17 @@ export default function ProjectGrid() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {PROJECTS.map((project, index) => (
+        {projects.map((project, index) => (
           <motion.div
-            key={project.title}
+            key={project.id}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: index * 0.1 }}
           >
             <Link
-              to={project.link}
-              className="group block relative aspect-[4/5] overflow-hidden rounded-2xl bg-muted/20 border border-muted/30"
+              to={`/project/${project.slug}`}
+              className="group block relative aspect-video overflow-hidden rounded-2xl bg-muted/20 border border-muted/30"
             >
               <img
                 src={project.image}
