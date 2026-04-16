@@ -24,7 +24,7 @@ export default function Hero() {
               transition={{ duration: 1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="block"
             >
-              Visual
+              Creative
             </motion.span>
             <motion.span
               initial={{ opacity: 0, x: 50 }}
@@ -67,8 +67,8 @@ export default function Hero() {
           {/* Glow Effect Backdrop */}
           <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-primary/5 to-primary/10 blur-[100px] rounded-full scale-0 group-hover/hero:scale-125 opacity-0 group-hover/hero:opacity-100 transition-all duration-1000 ease-out pointer-events-none" />
 
-          <motion.div 
-            whileHover={{ 
+          <motion.div
+            whileHover={{
               borderRadius: "5rem",
               rotate: -1,
             }}
@@ -82,8 +82,8 @@ export default function Hero() {
             </div>
 
             {/* User Image */}
-            <img 
-              src="/profile.jpg" 
+            <img
+              src="/profile.jpg"
               alt="Rafi Firdaus"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 z-0"
               onError={(e) => (e.currentTarget.style.display = 'none')}
@@ -117,9 +117,9 @@ export default function Hero() {
             */}
 
             {/* Decorative frame overlay */}
-            <motion.div 
+            <motion.div
               whileHover={{ borderRadius: "4rem", inset: "1rem" }}
-              className="absolute inset-4 border border-white/5 pointer-events-none rounded-lg transition-all duration-700" 
+              className="absolute inset-4 border border-white/5 pointer-events-none rounded-lg transition-all duration-700"
             />
           </motion.div>
 
