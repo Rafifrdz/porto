@@ -54,9 +54,9 @@ function Home() {
             <div className="min-w-[320px] md:min-w-[400px] flex-shrink-0 p-10 bg-muted/20 rounded-3xl border border-muted/30 space-y-6 hover:bg-muted/30 transition-colors duration-500">
               <span className="text-xs font-mono text-muted-foreground/50 bg-background/50 px-3 py-1 rounded-full border border-muted/20">01/</span>
               <div className="space-y-4">
-                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Visual & Creative</h3>
+                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Content Production</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-[280px]">
-                  Logo Design, Visual Identity Systems, Brand Strategy, Guidelines.
+                  Creating high-quality photo and video content with a focus on storytelling, visual consistency, and brand alignment.
                 </p>
               </div>
             </div>
@@ -65,9 +65,9 @@ function Home() {
             <div className="min-w-[320px] md:min-w-[400px] flex-shrink-0 p-10 bg-muted/20 rounded-3xl border border-muted/30 space-y-6 hover:bg-muted/30 transition-colors duration-500">
               <span className="text-xs font-mono text-muted-foreground/50 bg-background/50 px-3 py-1 rounded-full border border-muted/20">02/</span>
               <div className="space-y-4">
-                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Marketing & Branding</h3>
+                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Video Editing</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-[280px]">
-                  Web Design, UI/UX, Interactive Experiences, Social Media.
+                  Producing engaging and polished video content optimized for digital platforms, including ads and social media.
                 </p>
               </div>
             </div>
@@ -76,9 +76,9 @@ function Home() {
             <div className="min-w-[320px] md:min-w-[400px] flex-shrink-0 p-10 bg-muted/20 rounded-3xl border border-muted/30 space-y-6 hover:bg-muted/30 transition-colors duration-500">
               <span className="text-xs font-mono text-muted-foreground/50 bg-background/50 px-3 py-1 rounded-full border border-muted/20">03/</span>
               <div className="space-y-4">
-                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Production & Technical</h3>
+                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Social Media Content</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-[280px]">
-                  Editorial Design, Packaging, Signage, Exhibition Graphics.
+                  Developing platform-driven content to increase engagement, reach, and brand visibility.
                 </p>
               </div>
             </div>
@@ -87,9 +87,9 @@ function Home() {
             <div className="min-w-[320px] md:min-w-[400px] flex-shrink-0 p-10 bg-muted/20 rounded-3xl border border-muted/30 space-y-6 hover:bg-muted/30 transition-colors duration-500">
               <span className="text-xs font-mono text-muted-foreground/50 bg-background/50 px-3 py-1 rounded-full border border-muted/20">04/</span>
               <div className="space-y-4">
-                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Service name</h3>
+                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Marketing Strategy</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-[280px]">
-                  Add your service description here.
+                  Developing data-driven marketing plans to achieve business goals and maximize ROI.
                 </p>
               </div>
             </div>
@@ -98,9 +98,9 @@ function Home() {
             <div className="min-w-[320px] md:min-w-[400px] flex-shrink-0 p-10 bg-muted/20 rounded-3xl border border-muted/30 space-y-6 hover:bg-muted/30 transition-colors duration-500">
               <span className="text-xs font-mono text-muted-foreground/50 bg-background/50 px-3 py-1 rounded-full border border-muted/20">05/</span>
               <div className="space-y-4">
-                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Service name</h3>
+                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Marketing Analytics</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-[280px]">
-                  Add your service description here.
+                  Analyzing campaign performance and providing actionable insights to optimize results.
                 </p>
               </div>
             </div>
@@ -109,9 +109,9 @@ function Home() {
             <div className="min-w-[320px] md:min-w-[400px] flex-shrink-0 p-10 bg-muted/20 rounded-3xl border border-muted/30 space-y-6 hover:bg-muted/30 transition-colors duration-500">
               <span className="text-xs font-mono text-muted-foreground/50 bg-background/50 px-3 py-1 rounded-full border border-muted/20">06/</span>
               <div className="space-y-4">
-                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Service name</h3>
+                <h3 className="text-2xl font-display font-bold uppercase tracking-tight">Branding, Visual Identity & Lighting</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-[280px]">
-                  Add your service description here.
+                  Crafting strong brand identities and visual systems, enhanced with professional lighting design for maximum impact.
                 </p>
               </div>
             </div>
