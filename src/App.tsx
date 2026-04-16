@@ -26,8 +26,8 @@ function Home() {
         <Hero />
 
         {/* About Section - Brief */}
-        <section id="about" className="px-6 md:px-12 py-24 bg-muted/30">
-          <div className="max-w-4xl">
+        <section id="about" className="px-6 md:px-12 py-32 bg-muted/30 relative overflow-hidden">
+          <div className="max-w-4xl relative z-10">
             <motion.p
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -37,7 +37,64 @@ function Home() {
             >
               We believe that <span className="text-muted-foreground italic">great design</span> is not just about aesthetics, but about creating <span className="underline decoration-muted-foreground/30 underline-offset-8">meaningful connections</span> between brands and people.
             </motion.p>
+
+            {/* CV Download / Preview Section */}
+            <motion.div 
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="mt-20 flex flex-col md:flex-row items-start md:items-center gap-16"
+            >
+              <div className="w-full md:w-[400px] shrink-0">
+                 <a 
+                  href="/CV_Rafif.pdf" 
+                  download 
+                  className="group relative block w-full aspect-[1/1.414] bg-muted/50 rounded-[2rem] overflow-hidden border border-muted-foreground/10 hover:border-muted-foreground/30 transition-all duration-700 shadow-3xl hover:shadow-primary/10"
+                >
+                  {/* CV Image Showcase */}
+                  <div className="absolute inset-0 bg-white flex items-center justify-center p-0">
+                    <img 
+                      src="/cv-preview.png" 
+                      alt="Curriculum Vitae" 
+                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-all duration-1000 shadow-inner"
+                      onError={(e) => (e.currentTarget.style.display = 'none')}
+                    />
+                    
+                    {/* Hover Indicator Overlay */}
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col items-center justify-center p-8 text-center backdrop-blur-[2px]">
+                        <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center mb-4 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 shadow-2xl">
+                           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                           </svg>
+                        </div>
+                        <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-white">Click to Download PDF</span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+
+              <div className="space-y-6 max-w-md">
+                <div className="space-y-4">
+                  <h3 className="text-3xl md:text-5xl font-display font-bold uppercase tracking-tight">Curriculum Vitae</h3>
+                  <div className="h-[2px] w-12 bg-muted-foreground/30" />
+                  <p className="text-muted-foreground text-sm md:text-base leading-relaxed font-light">
+                    My professional background, technical expertise, and detailed experience compressed into a single, well-designed document. Click the document to download the latest version.
+                  </p>
+                </div>
+                
+                <div className="flex items-center gap-2 text-muted-foreground/40 italic">
+                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                   </svg>
+                   <span className="text-[10px] uppercase tracking-widest font-bold">PDF Format • 1.2 MB</span>
+                </div>
+              </div>
+            </motion.div>
           </div>
+          
+          {/* Background Decorative Element */}
+          <div className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
         </section>
 
         <ProjectGrid />
