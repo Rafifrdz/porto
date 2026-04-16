@@ -40,7 +40,7 @@ export default function ProjectGrid() {
     <section id="work" className="px-6 md:px-12 py-24">
       <div className="mb-12">
         <span className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground block mb-4">Selected Works</span>
-        <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tighter">My Projects</h2>
+        <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tighter">kerjoanku bplos</h2>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
