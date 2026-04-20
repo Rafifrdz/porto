@@ -21,8 +21,8 @@ export default function Navbar() {
       animate={{ y: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
       className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between transition-all duration-500 px-6 md:px-12 ${scrolled
-          ? "py-4 bg-background/80 backdrop-blur-xl border-b border-muted/10"
-          : "py-6 bg-transparent"
+        ? "py-4 bg-background/80 backdrop-blur-xl border-b border-muted/10"
+        : "py-6 bg-transparent"
         }`}
     >
       <Link to="/" className="flex items-center gap-2 group">
