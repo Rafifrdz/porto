@@ -86,6 +86,46 @@ export default function ProjectGrid() {
           </motion.div>
         ))}
       </div>
+
+      {/* QR Code Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8 }}
+        className="mt-32 flex flex-col items-center justify-center w-full"
+      >
+        <div className="flex flex-col items-center group">
+          {/* Larger QR Container with Border and Link */}
+          <a 
+            href="https://drive.google.com/drive/folders/1Y84o2W8rmm8GGCSC88ownGcKSk9f94mC?usp=sharing" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="w-64 h-64 md:w-80 md:h-80 bg-white p-6 md:p-8 border-2 border-muted/50 rounded-[2.5rem] shadow-lg hover:shadow-2xl hover:border-muted-foreground/30 transition-all duration-700 flex flex-col justify-center items-center relative overflow-hidden"
+          >
+            <div className="w-full h-full relative border border-transparent">
+              {/* Corner framing elements for a 'Scan' aesthetic */}
+              <div className="absolute top-0 left-0 w-6 h-6 border-t-[3px] border-l-[3px] border-black rounded-tl-xl -translate-x-3 -translate-y-3 z-10 transition-transform duration-500 group-hover:-translate-x-4 group-hover:-translate-y-4" />
+              <div className="absolute top-0 right-0 w-6 h-6 border-t-[3px] border-r-[3px] border-black rounded-tr-xl translate-x-3 -translate-y-3 z-10 transition-transform duration-500 group-hover:translate-x-4 group-hover:-translate-y-4" />
+              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-[3px] border-l-[3px] border-black rounded-bl-xl -translate-x-3 translate-y-3 z-10 transition-transform duration-500 group-hover:-translate-x-4 group-hover:translate-y-4" />
+              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-[3px] border-r-[3px] border-black rounded-br-xl translate-x-3 translate-y-3 z-10 transition-transform duration-500 group-hover:translate-x-4 group-hover:translate-y-4" />
+
+              <img 
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=600x600&color=000000&data=${encodeURIComponent('https://drive.google.com/drive/folders/1Y84o2W8rmm8GGCSC88ownGcKSk9f94mC?usp=sharing')}`} 
+                alt="Scan for full portfolio" 
+                className="w-full h-full object-contain mix-blend-multiply group-hover:scale-[1.03] transition-transform duration-700"
+              />
+            </div>
+          </a>
+          
+          {/* Minimalist Typography Block */}
+          <div className="mt-6 flex flex-col items-center text-center">
+             <span className="text-xs md:text-sm font-mono font-medium uppercase tracking-[0.3em] text-muted-foreground group-hover:text-foreground transition-colors duration-500">
+               Scan for discover more
+             </span>
+          </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
