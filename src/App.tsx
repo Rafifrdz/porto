@@ -39,7 +39,7 @@ function Home() {
             </motion.p>
 
             {/* CV Download / Preview Section */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -47,28 +47,28 @@ function Home() {
               className="mt-20 flex flex-col md:flex-row items-start md:items-center gap-16"
             >
               <div className="w-full md:w-[400px] shrink-0">
-                 <a 
-                  href="/CV_Rafif.pdf" 
-                  download 
+                <a
+                  href="/CV_Rafif.pdf"
+                  download
                   className="group relative block w-full aspect-[1/1.414] bg-muted/50 rounded-[2rem] overflow-hidden border border-muted-foreground/10 hover:border-muted-foreground/30 transition-all duration-700 shadow-3xl hover:shadow-primary/10"
                 >
                   {/* CV Image Showcase */}
                   <div className="absolute inset-0 bg-white flex items-center justify-center p-0">
-                    <img 
-                      src="/cv-preview.png" 
-                      alt="Curriculum Vitae" 
+                    <img
+                      src="/cv-preview.png"
+                      alt="Curriculum Vitae"
                       className="w-full h-full object-contain group-hover:scale-[1.03] transition-all duration-1000 shadow-inner"
                       onError={(e) => (e.currentTarget.style.display = 'none')}
                     />
-                    
+
                     {/* Hover Indicator Overlay */}
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col items-center justify-center p-8 text-center backdrop-blur-[2px]">
-                        <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center mb-4 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 shadow-2xl">
-                           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                           </svg>
-                        </div>
-                        <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-white">Click to Download PDF</span>
+                      <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center mb-4 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 shadow-2xl">
+                        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-white">Click to Download PDF</span>
                     </div>
                   </div>
                 </a>
@@ -82,17 +82,17 @@ function Home() {
                     My professional background, technical expertise, and detailed experience compressed into a single, well-designed document. Click the document to download the latest version.
                   </p>
                 </div>
-                
+
                 <div className="flex items-center gap-2 text-muted-foreground/40 italic">
-                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                   </svg>
-                   <span className="text-[10px] uppercase tracking-widest font-bold">PDF Format • 1.2 MB</span>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-[10px] uppercase tracking-widest font-bold">PDF Format • 1.2 MB</span>
                 </div>
               </div>
             </motion.div>
           </div>
-          
+
           {/* Background Decorative Element */}
           <div className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
         </section>
@@ -254,7 +254,7 @@ function Home() {
                 },
                 {
                   period: "2022 — 2025",
-                  degree: "Independent Curriculum",
+                  degree: "Socioeconomics & Information Technology",
                   school: "SMAN 9 MALANG",
                   desc: "Foundation in social behavior and initial exploration into multimedia and photography."
                 }
