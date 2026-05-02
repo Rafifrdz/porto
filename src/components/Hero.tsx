@@ -18,6 +18,7 @@ export default function Hero() {
           </motion.div>
 
           <h1 className="text-[15vw] md:text-[12vw] lg:text-[10vw] font-display font-bold leading-[0.8] tracking-tighter uppercase mb-12 mix-blend-difference lg:mix-blend-normal">
+            <span className="sr-only">Rafi Firdaus - Professional Photographer in Malang, Indonesia. </span>
             <motion.span
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
@@ -51,8 +52,7 @@ export default function Hero() {
             className="max-w-md pointer-events-auto"
           >
             <p className="text-lg text-muted-foreground leading-relaxed font-light border-l border-muted-foreground/20 pl-6">
-              Crafting strategic visual content that helps brands stand out, build strong identity, and drive meaningful
-              engagement through impactful storytelling.
+              Crafting strategic visual content that helps brands stand out. As a professional photographer and creative based in Malang, I build strong identities and drive meaningful engagement through impactful storytelling.
             </p>
           </motion.div>
         </div>
@@ -84,7 +84,7 @@ export default function Hero() {
             {/* User Image */}
             <img
               src="/profile.jpg"
-              alt="Rafi Firdaus"
+              alt="Rafi Firdaus - Professional Photographer and Creative in Malang"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 z-0"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
