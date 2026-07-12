@@ -1,7 +1,12 @@
-import { motion } from "motion/react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { X, Download } from "lucide-react";
 
 export default function Hero() {
+  const [isCvOpen, setIsCvOpen] = useState(false);
+
   return (
+    <>
     <section className="relative min-h-screen flex flex-col justify-center px-6 md:px-12 pt-24 overflow-hidden">
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-12 items-center">
         <div className="flex flex-col z-20 pointer-events-none">
@@ -90,21 +95,32 @@ export default function Hero() {
             />
 
             {/* Bio Text Overlay */}
-            <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black/50 via-black/20 to-transparent opacity-100 z-10">
+            <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-100 z-10">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1, delay: 1.5 }}
-                className="space-y-4 text-white"
+                className="text-white"
               >
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-white/60">Hello, I’m</p>
-                  <h4 className="text-3xl font-display font-bold uppercase tracking-tighter text-white">RAFI FIRDAUS</h4>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 leading-none">Marketing & Multimedia Creative</p>
-                </div>
-                <p className="text-[11px] text-zinc-300 leading-relaxed font-light max-w-[280px]">
-                  With hands-on experience in photography, videography, and content production, I specialize in turning ideas into impactful visual content that not only looks good but also delivers results. I continuously explore new creative approaches and strategies to create visuals that connect with audiences and strengthen brand identity.
-                </p>
+                <p className="text-sm font-medium text-white/60 mb-1">Hello, I'm</p>
+                <h4 className="text-3xl font-display font-bold uppercase tracking-tighter text-white leading-none">RAFI FIRDAUS</h4>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mt-1">Marketing & Multimedia Creative</p>
+
+                {/* CV Editorial Link */}
+                <button
+                  onClick={() => setIsCvOpen(true)}
+                  className="pointer-events-auto group mt-5 flex items-end justify-between w-full"
+                >
+                  <div className="text-left">
+                    <div className="h-[1px] w-8 bg-white/30 mb-2 group-hover:w-full transition-all duration-500 ease-out" />
+                    <span className="text-[9px] uppercase tracking-[0.35em] text-white/50 group-hover:text-white/80 transition-colors duration-300">
+                      Curriculum Vitae
+                    </span>
+                  </div>
+                  <span className="text-4xl font-display font-bold text-white/20 group-hover:text-white/90 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300 leading-none">
+                    ↗
+                  </span>
+                </button>
               </motion.div>
             </div>
 
@@ -159,5 +175,63 @@ export default function Hero() {
         <div className="w-[1px] h-12 bg-gradient-to-b from-muted-foreground/50 to-transparent" />
       </motion.div>
     </section>
+
+      {/* CV Modal */}
+      <AnimatePresence>
+        {isCvOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-8"
+            onClick={() => setIsCvOpen(false)}
+          >
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-md" />
+
+            {/* Modal Content */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 20 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 w-full max-w-sm md:max-w-md flex flex-col max-h-[90vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Close + Download bar — always visible */}
+              <div className="flex items-center justify-between mb-3 flex-shrink-0">
+                <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-bold">Curriculum Vitae</span>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="/CV_Rafif.pdf"
+                    download
+                    className="flex items-center gap-2 bg-foreground text-background text-[10px] uppercase tracking-widest font-bold px-4 py-2 rounded-full hover:opacity-80 transition-opacity"
+                  >
+                    <Download className="w-3 h-3" /> Download PDF
+                  </a>
+                  <button
+                    onClick={() => setIsCvOpen(false)}
+                    className="p-2 rounded-full bg-muted/50 hover:bg-muted transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* CV Preview Image — scrollable */}
+              <div className="flex-1 min-h-0 rounded-2xl overflow-y-auto border border-muted/30 shadow-2xl bg-white">
+                <img
+                  src="/cv-preview.png"
+                  alt="CV Preview"
+                  className="w-full h-auto block"
+                  onError={(e) => (e.currentTarget.style.display = 'none')}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <rect width="512" height="512" rx="128" fill="#0a0a0a"/>
+  <text x="50%" y="53%" 
+        font-family="'Space Grotesk', 'Inter', system-ui, sans-serif" 
+        font-size="240" 
+        font-weight="bold" 
+        fill="#fafafa" 
+        dominant-baseline="middle" 
+        text-anchor="middle" 
+        letter-spacing="-10">RF.</text>
+</svg>

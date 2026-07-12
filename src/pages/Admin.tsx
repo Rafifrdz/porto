@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, Edit2, Trash2, X, Save, ArrowLeft, ExternalLink, Upload } from "lucide-react";
 import { supabase, Project } from "@/lib/supabase";
+import { useImageUpload } from "@/lib/useImageUpload";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export default function Admin() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
+  const { uploadImage, uploadStatus, uploadStatusText } = useImageUpload();
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -53,40 +54,27 @@ export default function Admin() {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    try {
-      setUploading(true);
-      const newUrls: string[] = [];
+    const newUrls: string[] = [];
 
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Math.random()}.${fileExt}`;
-        const filePath = `${fileName}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from('project-images')
-          .upload(filePath, file);
-
-        if (uploadError) throw uploadError;
-
-        const { data } = supabase.storage
-          .from('project-images')
-          .getPublicUrl(filePath);
-        
-        newUrls.push(data.publicUrl);
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      // uploadImage handles: validate → compress → convert WebP → upload → return URL
+      const publicUrl = await uploadImage(file);
+      if (publicUrl) {
+        newUrls.push(publicUrl);
       }
-
-      if (field === 'image') {
-        setFormData(prev => ({ ...prev, image: newUrls[0] }));
-      } else {
-        setFormData(prev => ({ ...prev, gallery: [...(prev.gallery || []), ...newUrls] }));
-      }
-    } catch (error: any) {
-      console.error('Error uploading image:', error);
-      alert(`Error: ${error.message || 'Unknown error'}. Pastikan bucket "project-images" sudah ada dan Public.`);
-    } finally {
-      setUploading(false);
     }
+
+    if (newUrls.length === 0) return;
+
+    if (field === 'image') {
+      setFormData(prev => ({ ...prev, image: newUrls[0] }));
+    } else {
+      setFormData(prev => ({ ...prev, gallery: [...(prev.gallery || []), ...newUrls] }));
+    }
+
+    // Reset input agar file yang sama bisa diupload ulang jika perlu
+    e.target.value = '';
   }
 
   async function fetchProjects() {
@@ -371,15 +359,26 @@ export default function Admin() {
                         )}
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg, image/png, image/webp"
                           onChange={(e) => handleFileUpload(e, 'image')}
-                          disabled={uploading}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
+                          disabled={uploadStatus !== 'idle'}
+                          className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
                         />
                       </div>
-                      {uploading && (
-                        <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center rounded-xl">
+                      {uploadStatus !== 'idle' && uploadStatus !== 'error' && (
+                        <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2 rounded-xl">
                           <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                          <span className="text-[10px] uppercase tracking-widest font-bold text-foreground">
+                            {uploadStatusText}
+                          </span>
+                        </div>
+                      )}
+                      {uploadStatus === 'done' && (
+                        <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2 rounded-xl">
+                          <span className="text-lg">✅</span>
+                          <span className="text-[10px] uppercase tracking-widest font-bold text-foreground">
+                            {uploadStatusText}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -401,14 +400,23 @@ export default function Admin() {
                         </div>
                       ))}
                       <div className="aspect-square rounded-lg border-2 border-dashed border-muted flex items-center justify-center relative hover:bg-muted/30 transition-colors">
-                        <Plus className="w-4 h-4 text-muted-foreground" />
+                        {uploadStatus !== 'idle' && uploadStatus !== 'error' ? (
+                          <div className="flex flex-col items-center gap-1">
+                            <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                            <span className="text-[8px] uppercase tracking-widest text-muted-foreground font-bold text-center leading-tight">
+                              {uploadStatusText}
+                            </span>
+                          </div>
+                        ) : (
+                          <Plus className="w-4 h-4 text-muted-foreground" />
+                        )}
                         <input
                           type="file"
                           multiple
-                          accept="image/*"
+                          accept="image/jpeg, image/png, image/webp"
                           onChange={(e) => handleFileUpload(e, 'gallery')}
-                          disabled={uploading}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
+                          disabled={uploadStatus !== 'idle'}
+                          className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
                         />
                       </div>
                     </div>

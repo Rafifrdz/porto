@@ -1,75 +1,91 @@
-import { useEffect, useState } from "react";
-import { motion, useSpring, useMotionValue } from "motion/react";
+import { useEffect, useRef } from "react";
 
+/**
+ * Custom cursor dengan 2-layer approach:
+ * - outerRef: posisi mengikuti mouse (transform instant, no transition)
+ * - innerRef: scale efek hover/click (CSS transition smooth)
+ *
+ * Ini memisahkan concern sehingga:
+ * 1. Gerakan kursor = instant (tidak lag)
+ * 2. Scale hover/click = smooth transition
+ * 3. Tidak ada bug geser saat klik karena scale & posisi dipisah
+ */
 export default function CustomCursor() {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isClicked, setIsClicked] = useState(false);
-
-  // Mouse position
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  // Super-responsive springs for the cursor follow
-  const springConfig = { damping: 30, stiffness: 700, mass: 0.5 };
-  const cursorX = useSpring(mouseX, springConfig);
-  const cursorY = useSpring(mouseY, springConfig);
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const moveMouse = (e: MouseEvent) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+
+    let isHovered = false;
+
+    // Posisi outer mengikuti mouse — instant, no transition
+    const onMouseMove = (e: MouseEvent) => {
+      outer.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
     };
 
-    const handleHoverStart = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === "A" || 
-        target.tagName === "BUTTON" || 
-        target.closest("button") || 
-        target.closest("a") ||
-        target.classList.contains("cursor-pointer") ||
-        target.closest(".group")
-      ) {
-        setIsHovered(true);
-      } else {
-        setIsHovered(false);
-      }
+    // Scale hanya diubah pada inner — inner punya CSS transition
+    const setScale = (s: number) => {
+      inner.style.transform = `translate(-50%, -50%) scale(${s})`;
     };
 
-    const handleMouseDown = () => setIsClicked(true);
-    const handleMouseUp = () => setIsClicked(false);
+    let hoverRaf = 0;
+    const onMouseOver = (e: MouseEvent) => {
+      cancelAnimationFrame(hoverRaf);
+      hoverRaf = requestAnimationFrame(() => {
+        const t = e.target as HTMLElement;
+        const next =
+          t.tagName === "A" ||
+          t.tagName === "BUTTON" ||
+          !!t.closest("a") ||
+          !!t.closest("button") ||
+          t.classList.contains("cursor-pointer");
 
-    window.addEventListener("mousemove", moveMouse);
-    window.addEventListener("mouseover", handleHoverStart);
-    window.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mouseup", handleMouseUp);
+        if (next !== isHovered) {
+          isHovered = next;
+          setScale(isHovered ? 4 : 1);
+        }
+      });
+    };
+
+    const onMouseDown = () => setScale(isHovered ? 3.2 : 0.65);
+    const onMouseUp = () => setScale(isHovered ? 4 : 1);
+
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("mouseover", onMouseOver, { passive: true });
+    window.addEventListener("mousedown", onMouseDown, { passive: true });
+    window.addEventListener("mouseup", onMouseUp, { passive: true });
 
     return () => {
-      window.removeEventListener("mousemove", moveMouse);
-      window.removeEventListener("mouseover", handleHoverStart);
-      window.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mouseup", handleMouseUp);
+      cancelAnimationFrame(hoverRaf);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseover", onMouseOver);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mouseup", onMouseUp);
     };
-  }, [mouseX, mouseY]);
+  }, []);
 
   return (
-    <motion.div
-      className="fixed top-0 left-0 w-3 h-3 rounded-full pointer-events-none z-[9999] mix-blend-difference hidden md:block"
-      style={{
-        x: cursorX,
-        y: cursorY,
-        translateX: "-50%",
-        translateY: "-50%",
-        backgroundColor: "white",
-      }}
-      animate={{
-        scale: isClicked ? 0.8 : isHovered ? 6 : 1,
-        opacity: isHovered ? 0.4 : 0.8,
-      }}
-      transition={{
-        scale: { type: "spring", stiffness: 300, damping: 25 },
-        opacity: { duration: 0.2 }
-      }}
-    />
+    // Outer: wrapper tipis di posisi kursor, tanpa transisi (instant)
+    <div
+      ref={outerRef}
+      className="fixed top-0 left-0 pointer-events-none z-[9999] hidden md:block"
+      style={{ willChange: "transform" }}
+    >
+      {/* Inner: dot yang bisa scale smooth, di-center relatif ke outer */}
+      <div
+        ref={innerRef}
+        className="w-3 h-3 rounded-full bg-black mix-blend-difference"
+        style={{
+          transform: "translate(-50%, -50%) scale(1)",
+          transition: "transform 150ms cubic-bezier(0.16, 1, 0.3, 1)",
+          opacity: 1,
+        }}
+      />
+    </div>
   );
 }

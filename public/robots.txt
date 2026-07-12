@@ -1,5 +1,5 @@
 User-agent: *
-Allow: /$
-Disallow: /
+Allow: /
+Disallow: /wongnjero
 
 Sitemap: https://rafifr.site/sitemap.xml

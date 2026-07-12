@@ -25,6 +25,11 @@ export default function ProjectDetail() {
 
         if (error) throw error;
         setProject(data);
+        
+        // Dynamically update document title for SEO
+        if (data && data.title) {
+          document.title = `${data.title} — Rafi Firdaus`;
+        }
       } catch (error) {
         console.error("Error fetching project:", error);
       } finally {
@@ -33,6 +38,11 @@ export default function ProjectDetail() {
     }
 
     if (id) fetchProject();
+
+    // Clean up to restore original title when component unmounts
+    return () => {
+      document.title = "Rafi Firdaus | Portfolio Fotografer Malang";
+    };
   }, [id]);
 
   if (loading) {
@@ -94,14 +104,14 @@ export default function ProjectDetail() {
             </div>
             <div className="space-y-2">
               <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Role</span>
-              <p className="text-sm font-medium">{project.role || "Creative Directon"}</p>
+              <p className="text-sm font-medium">{project.role || "Creative Direction"}</p>
             </div>
           </div>
         </header>
 
         {/* Content Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-24 items-start mb-32">
-          <div className="sticky top-32 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-12 lg:gap-24 items-start mb-32">
+          <div className="lg:sticky lg:top-32 space-y-8">
             <p className="text-lg text-muted-foreground leading-relaxed font-light whitespace-pre-wrap">
               {project.description}
             </p>
