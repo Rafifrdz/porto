@@ -17,10 +17,10 @@ function ParallaxCard({ project }: { project: Project }) {
     const height = rect.height;
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
-    
+
     const xPct = mouseX / width - 0.5;
     const yPct = mouseY / height - 0.5;
-    
+
     x.set(xPct);
     y.set(yPct);
   };
@@ -107,7 +107,15 @@ export default function ProjectGrid() {
         .select("value")
         .eq("key", "drive_link")
         .single();
-      if (data?.value) setDriveLink(data.value);
+      
+      const link = data?.value;
+      if (link && link !== "#" && link.trim() !== "") {
+        if (!link.startsWith("http")) {
+          setDriveLink("https://" + link);
+        } else {
+          setDriveLink(link);
+        }
+      }
     }
 
     fetchProjects();
