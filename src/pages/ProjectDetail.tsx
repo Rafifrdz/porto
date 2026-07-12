@@ -98,7 +98,7 @@ export default function ProjectDetail() {
           <motion.h1 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-[12vw] font-display font-bold uppercase leading-[0.8] tracking-tighter mb-12"
+            className="text-5xl md:text-7xl lg:text-8xl font-display font-bold uppercase leading-[0.9] tracking-tighter mb-12 max-w-7xl"
           >
             {project.title}
           </motion.h1>
