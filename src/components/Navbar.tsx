@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import Magnetic from "./Magnetic";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -48,24 +49,30 @@ export default function Navbar() {
           : "py-6 bg-transparent"
           }`}
       >
-        <Link to="/" className="flex items-center gap-2 group z-[60]">
-          <span className="text-xl font-display font-bold tracking-tighter uppercase group-hover:text-muted-foreground transition-colors">@rafifr_</span>
-        </Link>
+        <Magnetic>
+          <Link to="/" className="flex items-center gap-2 group z-[60]">
+            <span className="text-xl font-display font-bold tracking-tighter uppercase group-hover:text-muted-foreground transition-colors">@rafifr_</span>
+          </Link>
+        </Magnetic>
 
         <div className="hidden md:flex items-center gap-8 text-sm font-medium uppercase tracking-widest text-muted-foreground">
           {navLinks.map((link) => (
-            <a key={link.name} href={link.href} className="hover:text-foreground transition-colors">
-              {link.name}
-            </a>
+            <Magnetic key={link.name}>
+              <a href={link.href} className="hover:text-foreground transition-colors block">
+                {link.name}
+              </a>
+            </Magnetic>
           ))}
         </div>
 
         <div className="flex items-center gap-4 z-[60]">
-          <a href="mailto:mrafifirdaus1106@gmail.com" className="hidden sm:inline-block">
-            <Button variant="outline" className="rounded-full px-6 border-muted-foreground/20 hover:bg-foreground hover:text-background transition-all duration-500">
-              Let's Talk
-            </Button>
-          </a>
+          <Magnetic>
+            <a href="mailto:mrafifirdaus1106@gmail.com" className="hidden sm:inline-block">
+              <Button variant="outline" className="rounded-full px-6 border-muted-foreground/20 hover:bg-foreground hover:text-background transition-all duration-500 block">
+                Let's Talk
+              </Button>
+            </a>
+          </Magnetic>
           
           <Button 
             variant="ghost" 

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { X, Download } from "lucide-react";
+import Magnetic from "./Magnetic";
 
 export default function Hero() {
   const [isCvOpen, setIsCvOpen] = useState(false);
@@ -62,84 +63,140 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right side: Image Container - Connected with overlap */}
+        {/* Right side: Card with Flip Effect */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9, x: 100 }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 1.5, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="relative lg:-ml-48 z-10 group/hero"
+          style={{ perspective: "1200px" }}
         >
           {/* Glow Effect Backdrop */}
           <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-primary/5 to-primary/10 blur-[100px] rounded-full scale-0 group-hover/hero:scale-125 opacity-0 group-hover/hero:opacity-100 transition-all duration-1000 ease-out pointer-events-none" />
 
-          <motion.div
-            whileHover={{
-              borderRadius: "5rem",
-              rotate: -1,
-            }}
-            className="relative aspect-[3/4] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 overflow-hidden rounded-2xl bg-muted/20 border border-muted/30 group shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] transition-all duration-700 z-10"
-          >
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-muted-foreground/10 group-hover:text-muted-foreground/20 transition-colors duration-700">
-              <div className="w-12 h-12 border border-current rounded-full flex items-center justify-center">
-                <span className="text-xl">+</span>
-              </div>
-              <span className="font-display text-[10px] uppercase tracking-widest">Add Portrait</span>
-            </div>
-
-            {/* User Image */}
-            <img
-              src="/profile.jpg"
-              alt="Rafi Firdaus - Professional Photographer and Creative in Malang"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 z-0"
-              onError={(e) => (e.currentTarget.style.display = 'none')}
-            />
-
-            {/* Bio Text Overlay */}
-            <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-100 z-10">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1, delay: 1.5 }}
-                className="text-white"
-              >
-                <p className="text-sm font-medium text-white/60 mb-1">Hello, I'm</p>
-                <h4 className="text-3xl font-display font-bold uppercase tracking-tighter text-white leading-none">RAFI FIRDAUS</h4>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mt-1">Marketing & Multimedia Creative</p>
-
-                {/* CV Editorial Link */}
-                <button
-                  onClick={() => setIsCvOpen(true)}
-                  className="pointer-events-auto group mt-5 flex items-end justify-between w-full"
-                >
-                  <div className="text-left">
-                    <div className="h-[1px] w-8 bg-white/30 mb-2 group-hover:w-full transition-all duration-500 ease-out" />
-                    <span className="text-[9px] uppercase tracking-[0.35em] text-white/50 group-hover:text-white/80 transition-colors duration-300">
-                      Curriculum Vitae
-                    </span>
-                  </div>
-                  <span className="text-4xl font-display font-bold text-white/20 group-hover:text-white/90 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300 leading-none">
-                    ↗
-                  </span>
-                </button>
-              </motion.div>
-            </div>
-
-            {/* Overlay for depth */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent pointer-events-none" />
-
-            {/* 
-              To add your image, use:
-              <img src="/path-to-image.jpg" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" /> 
-            */}
-
-            {/* Decorative frame overlay */}
+          {/* Card Container — fixed size, flip happens inside */}
+          <div className="relative aspect-[3/4] w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
             <motion.div
-              whileHover={{ borderRadius: "4rem", inset: "1rem" }}
-              className="absolute inset-4 border border-white/5 pointer-events-none rounded-lg transition-all duration-700"
-            />
-          </motion.div>
+              animate={{ rotateY: isCvOpen ? 180 : 0 }}
+              whileHover={isCvOpen ? {} : { rotate: -1 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformStyle: "preserve-3d", width: "100%", height: "100%" }}
+              className="relative w-full h-full"
+            >
 
-          {/* Subtle label connected to image */}
+              {/* === FRONT: Profile Photo === */}
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  pointerEvents: isCvOpen ? "none" : "auto",
+                }}
+                className="absolute inset-0 rounded-2xl overflow-hidden bg-muted/20 border border-muted/30 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] group"
+              >
+                {/* Placeholder */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-muted-foreground/10 group-hover:text-muted-foreground/20 transition-colors duration-700">
+                  <div className="w-12 h-12 border border-current rounded-full flex items-center justify-center">
+                    <span className="text-xl">+</span>
+                  </div>
+                  <span className="font-display text-[10px] uppercase tracking-widest">Add Portrait</span>
+                </div>
+
+                {/* User Image */}
+                <img
+                  src="/profile.webp"
+                  alt="Rafi Firdaus - Professional Photographer and Creative in Malang"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 z-0"
+                  onError={(e) => (e.currentTarget.style.display = 'none')}
+                />
+
+                {/* Bio Text Overlay */}
+                <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1, delay: 1.5 }}
+                    className="text-white"
+                  >
+                    <p className="text-sm font-medium text-white/60 mb-1">Hello, I'm</p>
+                    <h4 className="text-3xl font-display font-bold uppercase tracking-tighter text-white leading-none">RAFI FIRDAUS</h4>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mt-1">Marketing & Multimedia Creative</p>
+
+                    {/* CV Button */}
+                    <Magnetic>
+                      <button
+                        onClick={() => setIsCvOpen(true)}
+                        className="pointer-events-auto group/cv mt-5 flex items-end justify-between w-full"
+                      >
+                        <div className="text-left">
+                          <div className="h-[1px] w-8 bg-white/30 mb-2 group-hover/cv:w-full transition-all duration-500 ease-out" />
+                          <span className="text-[9px] uppercase tracking-[0.35em] text-white/50 group-hover/cv:text-white/80 transition-colors duration-300">
+                            Curriculum Vitae
+                          </span>
+                        </div>
+                        <span className="text-4xl font-display font-bold text-white/20 group-hover/cv:text-white/90 group-hover/cv:translate-x-1 group-hover/cv:-translate-y-1 transition-all duration-300 leading-none">
+                          ↗
+                        </span>
+                      </button>
+                    </Magnetic>
+                  </motion.div>
+                </div>
+
+                {/* Depth overlay */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent pointer-events-none" />
+
+                {/* Decorative frame */}
+                <div className="absolute inset-4 border border-white/5 pointer-events-none rounded-lg" />
+              </div>
+
+              {/* === BACK: CV Preview === */}
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                  pointerEvents: isCvOpen ? "auto" : "none",
+                }}
+                className="absolute inset-0 rounded-2xl overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] bg-white"
+              >
+                {/* CV Image — full fit, no scroll */}
+                <img
+                  src="/cv-preview.webp"
+                  alt="CV Preview"
+                  className="w-full h-full object-contain block"
+                  onError={(e) => (e.currentTarget.style.display = 'none')}
+                />
+
+                {/* Floating action buttons — top right */}
+                <div className="absolute top-3 right-3 flex items-center gap-2 z-20">
+                  {/* Download button */}
+                  <Magnetic>
+                    <a
+                      href="/CV_Rafif.pdf"
+                      download
+                      onClick={(e) => e.stopPropagation()}
+                      title="Download CV"
+                      className="group/dl w-9 h-9 flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/30 transition-all duration-200 hover:scale-110 hover:shadow-blue-500/50 hover:shadow-xl block"
+                    >
+                      <Download className="w-4 h-4 transition-transform duration-200 group-hover/dl:-translate-y-0.5" />
+                    </a>
+                  </Magnetic>
+                  {/* Close / flip back button */}
+                  <Magnetic>
+                    <button
+                      onClick={() => setIsCvOpen(false)}
+                      title="Tutup"
+                      className="group/cl w-9 h-9 flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/30 transition-all duration-200 hover:scale-110 hover:shadow-blue-500/50 hover:shadow-xl block"
+                    >
+                      <X className="w-4 h-4 transition-transform duration-200 group-hover/cl:rotate-90" />
+                    </button>
+                  </Magnetic>
+                </div>
+              </div>
+
+            </motion.div>
+          </div>
+
+          {/* Subtle label */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -175,63 +232,6 @@ export default function Hero() {
         <div className="w-[1px] h-12 bg-gradient-to-b from-muted-foreground/50 to-transparent" />
       </motion.div>
     </section>
-
-      {/* CV Modal */}
-      <AnimatePresence>
-        {isCvOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-8"
-            onClick={() => setIsCvOpen(false)}
-          >
-            {/* Backdrop */}
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-md" />
-
-            {/* Modal Content */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-sm md:max-w-md flex flex-col max-h-[90vh]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Close + Download bar — always visible */}
-              <div className="flex items-center justify-between mb-3 flex-shrink-0">
-                <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-bold">Curriculum Vitae</span>
-                <div className="flex items-center gap-2">
-                  <a
-                    href="/CV_Rafif.pdf"
-                    download
-                    className="flex items-center gap-2 bg-foreground text-background text-[10px] uppercase tracking-widest font-bold px-4 py-2 rounded-full hover:opacity-80 transition-opacity"
-                  >
-                    <Download className="w-3 h-3" /> Download PDF
-                  </a>
-                  <button
-                    onClick={() => setIsCvOpen(false)}
-                    className="p-2 rounded-full bg-muted/50 hover:bg-muted transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* CV Preview Image — scrollable */}
-              <div className="flex-1 min-h-0 rounded-2xl overflow-y-auto border border-muted/30 shadow-2xl bg-white">
-                <img
-                  src="/cv-preview.png"
-                  alt="CV Preview"
-                  className="w-full h-auto block"
-                  onError={(e) => (e.currentTarget.style.display = 'none')}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

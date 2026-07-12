@@ -10,16 +10,17 @@ import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
 import ProjectDetail from "@/pages/ProjectDetail";
 import Admin from "@/pages/Admin";
+import NoiseOverlay from "@/components/NoiseOverlay";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
 
 function Home() {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <Navbar />
       <main>
@@ -239,9 +240,20 @@ function Home() {
 
 export default function App() {
   const location = useLocation();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground relative">
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1 bg-white origin-left z-[99999]"
+        style={{ scaleX }}
+      />
+      <NoiseOverlay />
       <CustomCursor />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>

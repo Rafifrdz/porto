@@ -73,17 +73,19 @@ export default function CustomCursor() {
     // Outer: wrapper tipis di posisi kursor, tanpa transisi (instant)
     <div
       ref={outerRef}
-      className="fixed top-0 left-0 pointer-events-none z-[9999] hidden md:block"
+      className="fixed top-0 left-0 pointer-events-none z-[9999] hidden md:block mix-blend-difference"
       style={{ willChange: "transform" }}
     >
-      {/* Inner: dot yang bisa scale smooth, di-center relatif ke outer */}
+      {/* Inner: dot putih 
+          Karena outer punya mix-blend-difference, dot putih ini akan:
+          — di background putih jadi hitam
+          — di atas elemen hitam jadi putih */}
       <div
         ref={innerRef}
-        className="w-3 h-3 rounded-full bg-black mix-blend-difference"
+        className="w-3 h-3 rounded-full bg-white"
         style={{
           transform: "translate(-50%, -50%) scale(1)",
           transition: "transform 150ms cubic-bezier(0.16, 1, 0.3, 1)",
-          opacity: 1,
         }}
       />
     </div>
