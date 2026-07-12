@@ -30,6 +30,14 @@ export default function ProjectDetail() {
         if (data && data.title) {
           document.title = `${data.title} — Rafi Firdaus`;
         }
+
+        // Track project view
+        if (data) {
+          supabase.from("project_views").insert({
+            project_id: data.id,
+            project_slug: data.slug,
+          }).then(() => {/* fire & forget */});
+        }
       } catch (error) {
         console.error("Error fetching project:", error);
       } finally {

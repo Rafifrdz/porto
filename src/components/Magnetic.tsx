@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
-import { motion } from "motion/react";
+import React, { useRef, useState, useEffect } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 
-export default function Magnetic({ children }: { children: React.ReactNode }) {
+export default function Magnetic({ key, children }: { key?: React.Key; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
 

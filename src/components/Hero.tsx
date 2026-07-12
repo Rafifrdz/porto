@@ -1,10 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { X, Download } from "lucide-react";
 import Magnetic from "./Magnetic";
+import { supabase } from "@/lib/supabase";
 
 export default function Hero() {
   const [isCvOpen, setIsCvOpen] = useState(false);
+  const [settings, setSettings] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    supabase
+      .from("site_settings")
+      .select("key, value")
+      .in("key", ["hero_name", "hero_tagline", "hero_bio"])
+      .then(({ data }) => {
+        if (!data) return;
+        const map: Record<string, string> = {};
+        data.forEach((row: { key: string; value: string }) => { map[row.key] = row.value; });
+        setSettings(map);
+      });
+  }, []);
+
+  const heroName = settings["hero_name"] || "RAFI FIRDAUS";
+  const heroTagline = settings["hero_tagline"] || "Marketing & Multimedia Creative";
+  const heroBio = settings["hero_bio"] || "Crafting strategic visual content that helps brands stand out. As a professional photographer and creative based in Malang, I build strong identities and drive meaningful engagement through impactful storytelling.";
 
   return (
     <>
@@ -58,7 +77,7 @@ export default function Hero() {
             className="max-w-md pointer-events-auto"
           >
             <p className="text-lg text-muted-foreground leading-relaxed font-light border-l border-muted-foreground/20 pl-6">
-              Crafting strategic visual content that helps brands stand out. As a professional photographer and creative based in Malang, I build strong identities and drive meaningful engagement through impactful storytelling.
+              {heroBio}
             </p>
           </motion.div>
         </div>
@@ -118,8 +137,8 @@ export default function Hero() {
                     className="text-white"
                   >
                     <p className="text-sm font-medium text-white/60 mb-1">Hello, I'm</p>
-                    <h4 className="text-3xl font-display font-bold uppercase tracking-tighter text-white leading-none">RAFI FIRDAUS</h4>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mt-1">Marketing & Multimedia Creative</p>
+                    <h4 className="text-3xl font-display font-bold uppercase tracking-tighter text-white leading-none">{heroName}</h4>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mt-1">{heroTagline}</p>
 
                     {/* CV Button */}
                     <Magnetic>

@@ -9,6 +9,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '');
 
+// ─── Projects ─────────────────────────────────────────────────────────────────
 export type Project = {
   id: string;
   slug: string;
@@ -21,5 +22,62 @@ export type Project = {
   description: string;
   link?: string;
   gallery?: string[];
+  sort_order?: number;
+  created_at?: string;
+};
+
+// ─── Services ─────────────────────────────────────────────────────────────────
+export type Service = {
+  id: string;
+  number: string;       // "01", "02", dst
+  title: string;
+  description: string;
+  sort_order: number;
+  created_at?: string;
+};
+
+// ─── Experiences ──────────────────────────────────────────────────────────────
+export type Experience = {
+  id: string;
+  period: string;       // "2026 — PRESENT"
+  role: string;
+  company: string;
+  description: string;
+  sort_order: number;
+  created_at?: string;
+};
+
+// ─── Educations ───────────────────────────────────────────────────────────────
+export type Education = {
+  id: string;
+  period: string;
+  degree: string;
+  school: string;
+  description: string;
+  sort_order: number;
+  created_at?: string;
+};
+
+// ─── Site Settings (Key-Value) ────────────────────────────────────────────────
+export type SiteSetting = {
+  key: string;
+  value: string;
+  updated_at?: string;
+};
+
+export type ProjectView = {
+  id: string;
+  project_id: string;
+  project_slug: string;
+  viewed_at: string;
+};
+
+// ─── Website Visits (Custom Analytics) ────────────────────────────────────────
+export type WebsiteVisit = {
+  id: string;
+  path: string;
+  referrer: string | null;
+  browser: string | null;
+  os: string | null;
   created_at?: string;
 };

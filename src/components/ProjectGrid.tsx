@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -77,6 +77,7 @@ function ParallaxCard({ project }: { project: Project }) {
 export default function ProjectGrid() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [driveLink, setDriveLink] = useState("https://drive.google.com/drive/folders/1Y84o2W8rmm8GGCSC88ownGcKSk9f94mC?usp=sharing");
 
   useEffect(() => {
     async function fetchProjects() {
@@ -84,18 +85,33 @@ export default function ProjectGrid() {
         const { data, error } = await supabase
           .from("projects")
           .select("*")
-          .order("created_at", { ascending: false });
+          .order("sort_order", { ascending: true });
 
         if (error) throw error;
         setProjects(data || []);
       } catch (error) {
-        console.error("Error fetching projects:", error);
+        console.error("Falling back to created_at sort:", error);
+        const { data } = await supabase
+          .from("projects")
+          .select("*")
+          .order("created_at", { ascending: false });
+        setProjects(data || []);
       } finally {
         setLoading(false);
       }
     }
 
+    async function fetchDriveLink() {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "drive_link")
+        .single();
+      if (data?.value) setDriveLink(data.value);
+    }
+
     fetchProjects();
+    fetchDriveLink();
   }, []);
 
   if (loading) {
@@ -151,7 +167,7 @@ export default function ProjectGrid() {
       >
         <div className="w-full max-w-md px-6">
           <a
-            href="https://drive.google.com/drive/folders/1Y84o2W8rmm8GGCSC88ownGcKSk9f94mC?usp=sharing"
+            href={driveLink}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-center justify-between py-4 px-6 rounded-full border border-muted-foreground/20 bg-muted/10 backdrop-blur-md hover:bg-muted/20 hover:border-primary/50 transition-all duration-500"
