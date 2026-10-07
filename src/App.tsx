@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ProjectGrid from "@/components/ProjectGrid";
+import SocialResults from "@/components/SocialResults";
 import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
 import ProjectDetail from "@/pages/ProjectDetail";
@@ -83,6 +84,7 @@ function Home() {
         </section>
 
         <ProjectGrid />
+        <SocialResults />
 
         {/* Services Section */}
         <section id="services" className="px-6 md:px-12 py-24 border-t border-muted">

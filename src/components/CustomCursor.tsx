@@ -23,10 +23,21 @@ export default function CustomCursor() {
 
     let isHovered = false;
 
-    // Posisi outer mengikuti mouse — instant, no transition
     const onMouseMove = (e: MouseEvent) => {
       outer.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      
+      // Sembunyikan custom cursor saat di area native scrollbar (tepi kanan)
+      // Lebar scrollbar windows standar sekitar 17px
+      if (e.clientX >= window.innerWidth - 24) {
+        outer.style.opacity = "0";
+      } else {
+        outer.style.opacity = "1";
+      }
     };
+
+    // Sembunyikan saat mouse keluar dari layar browser
+    const onMouseLeave = () => { outer.style.opacity = "0"; };
+    const onMouseEnter = () => { outer.style.opacity = "1"; };
 
     // Scale hanya diubah pada inner — inner punya CSS transition
     const setScale = (s: number) => {
@@ -59,6 +70,8 @@ export default function CustomCursor() {
     window.addEventListener("mouseover", onMouseOver, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
+    document.addEventListener("mouseenter", onMouseEnter);
 
     return () => {
       cancelAnimationFrame(hoverRaf);
@@ -66,6 +79,8 @@ export default function CustomCursor() {
       window.removeEventListener("mouseover", onMouseOver);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
+      document.removeEventListener("mouseleave", onMouseLeave);
+      document.removeEventListener("mouseenter", onMouseEnter);
     };
   }, []);
 
