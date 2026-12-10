@@ -1,17 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Box, Film, Image as ImageIcon, Layers } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
+import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import { supabase, Project } from "@/lib/supabase";
+
+const ModelViewer3D = lazy(() => import("@/components/ModelViewer3D"));
+
+type MediaMode = "3d" | "breakdown" | "video" | "image";
+
+const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
 
 export default function ProjectDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mediaMode, setMediaMode] = useState<MediaMode>("image");
 
   useEffect(() => {
     async function fetchProject() {
@@ -25,6 +33,15 @@ export default function ProjectDetail() {
 
         if (error) throw error;
         setProject(data);
+        if (data?.model_url) {
+          setMediaMode("3d");
+        } else if (data?.breakdown_image) {
+          setMediaMode("breakdown");
+        } else if (data?.video_url) {
+          setMediaMode("video");
+        } else {
+          setMediaMode("image");
+        }
         
         // Dynamically update document title for SEO
         if (data && data.title) {
@@ -52,6 +69,30 @@ export default function ProjectDetail() {
       document.title = "Rafi Firdaus | Portfolio Fotografer Malang";
     };
   }, [id]);
+
+  const availableModes = useMemo(() => {
+    if (!project) return [];
+    const modes: { id: MediaMode; label: string; icon: ReactNode }[] = [];
+    if (project.model_url) {
+      modes.push({ id: "3d", label: "3D Interactive", icon: <Box className="w-3.5 h-3.5" /> });
+    }
+    if (project.breakdown_image) {
+      modes.push({ id: "breakdown", label: "Clay / Final", icon: <Layers className="w-3.5 h-3.5" /> });
+    }
+    if (project.video_url) {
+      modes.push({ id: "video", label: "Turntable", icon: <Film className="w-3.5 h-3.5" /> });
+    }
+    modes.push({ id: "image", label: "Final Render", icon: <ImageIcon className="w-3.5 h-3.5" /> });
+    return modes;
+  }, [project]);
+
+  const toolTags = useMemo(() => {
+    if (!project?.tools) return [];
+    return project.tools
+      .split(/[•,|/]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+  }, [project?.tools]);
 
   if (loading) {
     return (
@@ -129,6 +170,23 @@ export default function ProjectDetail() {
             <p className="text-lg text-muted-foreground leading-relaxed font-light whitespace-pre-wrap">
               {project.description}
             </p>
+            {toolTags.length > 0 && (
+              <div className="space-y-2.5 pt-2">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground block">
+                  Tools &amp; Pipeline
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {toolTags.map((tool) => (
+                    <span
+                      key={tool}
+                      className="px-3 py-1 rounded-full bg-muted/30 border border-muted/40 text-[11px] font-mono text-foreground/85"
+                    >
+                      {tool}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             {project.link && (
               <a 
                 href={project.link} 
@@ -141,18 +199,86 @@ export default function ProjectDetail() {
             )}
           </div>
 
-          <div className="space-y-12">
-            {/* Main Project Image */}
+          <div className="space-y-8">
+            {/* Media Mode Switcher (shown when project has 3D / Breakdown / Video) */}
+            {availableModes.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {availableModes.map((mode) => {
+                  const active = mediaMode === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setMediaMode(mode.id)}
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider border transition-all duration-300 ${
+                        active
+                          ? "bg-foreground text-background border-foreground font-bold"
+                          : "bg-muted/20 text-muted-foreground border-muted/30 hover:text-foreground hover:border-muted-foreground/40"
+                      }`}
+                    >
+                      {mode.icon}
+                      {mode.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Main Project Stage */}
             <div className="aspect-[16/9] w-full bg-muted/20 rounded-3xl border border-muted/30 overflow-hidden">
-              <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
+              {mediaMode === "3d" && project.model_url ? (
+                <Suspense
+                  fallback={
+                    <div className="w-full h-full flex items-center justify-center bg-black/80 text-xs font-mono uppercase tracking-widest text-white/60">
+                      Loading 3D Viewer...
+                    </div>
+                  }
+                >
+                  <ModelViewer3D
+                    src={project.model_url}
+                    poster={project.image}
+                    alt={project.title}
+                  />
+                </Suspense>
+              ) : mediaMode === "breakdown" && project.breakdown_image ? (
+                <BeforeAfterSlider
+                  beforeImage={project.breakdown_image}
+                  afterImage={project.image}
+                  alt={project.title}
+                />
+              ) : mediaMode === "video" && project.video_url ? (
+                <video
+                  src={project.video_url}
+                  poster={project.image}
+                  controls
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover bg-black"
+                />
+              ) : (
+                <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
+              )}
             </div>
             
-            {/* Gallery Images */}
+            {/* Gallery Images & Videos */}
             {project.gallery && project.gallery.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {project.gallery.map((img, idx) => (
+                {project.gallery.map((media, idx) => (
                   <div key={idx} className="aspect-square bg-muted/20 rounded-3xl border border-muted/30 overflow-hidden">
-                    <img src={img} alt={`${project.title} detail ${idx + 1}`} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                    {isVideoUrl(media) ? (
+                      <video
+                        src={media}
+                        controls
+                        loop
+                        muted
+                        playsInline
+                        className="w-full h-full object-cover bg-black"
+                      />
+                    ) : (
+                      <img src={media} alt={`${project.title} detail ${idx + 1}`} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                    )}
                   </div>
                 ))}
               </div>

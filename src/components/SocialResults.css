@@ -2,203 +2,29 @@
   --social-nav-height: 5rem;
 }
 
-.social-results-card-button {
-  height: 100%;
-}
-
-.social-results-grid > article {
-  container-type: inline-size;
-  min-width: 0;
-  min-height: 0;
-}
-
-.social-results-grid [data-layout="account"] {
-  grid-area: account;
-}
-
-.social-results-grid [data-layout="campaign"] {
-  grid-area: campaign;
-}
-
-.social-results-grid [data-layout="feed"] {
-  grid-area: feed;
-}
-
-.social-results-grid [data-layout="reels"] {
-  grid-area: reels;
-}
-
 .social-results-metric-card {
   min-width: 0;
   border-radius: 1rem;
 }
 
-@media (min-width: 1024px) and (min-height: 700px) {
-  .social-results-section {
-    box-sizing: border-box;
-    display: flex;
-    height: 100svh;
-    flex-direction: column;
-    overflow: hidden;
-    padding: calc(var(--social-nav-height) + 0.75rem) clamp(1.5rem, 3vw, 3rem) 1rem;
-  }
-
-  .social-results-heading {
-    flex: none;
-    margin-bottom: clamp(0.75rem, 1.5vh, 1.25rem);
-  }
-
-  .social-results-heading h2 {
-    font-size: clamp(1.75rem, 3vw, 3rem);
-    line-height: 1;
-  }
-
-  .social-results-layout {
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
-    gap: clamp(1rem, 2vw, 2rem);
-    grid-template-columns:
-      minmax(0, min(40vw, calc((100svh - var(--social-nav-height) - 8rem) * 0.75)))
-      minmax(0, 1fr);
-  }
-
-  .social-results-grid {
-    height: 100%;
-    min-height: 0;
-    gap: clamp(0.5rem, 1vh, 0.75rem);
-    grid-template-areas:
-      "account account"
-      "feed reels"
-      "campaign reels";
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto minmax(0, 2.22fr) minmax(0, 1fr);
-    padding: 0.25rem;
-  }
-
-  .social-results-grid [data-layout="account"] .social-results-card-button {
-    aspect-ratio: 21 / 9;
-  }
-
-  .social-results-grid [data-layout="campaign"] .social-results-card-button {
-    aspect-ratio: 16 / 9;
-  }
-
-  .social-results-grid [data-layout="feed"] .social-results-card-button {
-    aspect-ratio: 4 / 5;
-  }
-
-  .social-results-grid [data-layout="reels"] .social-results-card-button {
-    aspect-ratio: auto;
-  }
-
-  .social-results-insight-title {
-    padding: 0.2rem 0.35rem;
-    font-size: clamp(0.5rem, 0.75cqi, 0.68rem);
-    line-height: 1.15;
-  }
-
-  .social-results-insight-badge {
-    gap: 0.2rem;
-    padding: 0.2rem 0.35rem;
-    font-size: clamp(0.42rem, 0.62cqi, 0.52rem);
-    line-height: 1.1;
-  }
-
-  .social-results-insight-badge svg {
-    width: 0.55rem;
-    height: 0.55rem;
-  }
-
-  .social-results-analytics {
-    display: flex;
-    min-height: 0;
-    flex-direction: column;
-    overflow: hidden;
-    padding: clamp(0.75rem, 1.3vw, 1.25rem);
-  }
-
-  .social-results-analytics > div:first-child {
-    flex: none;
-    margin-bottom: 0.65rem;
-  }
-
-  .social-results-analytics > div:first-child h3 {
-    margin-top: 0.35rem;
-    font-size: clamp(1rem, 1.35vw, 1.25rem);
-  }
-
-  .social-results-metrics {
-    flex: none;
-    gap: 0.5rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .social-results-metric-card {
-    padding: 0.55rem 0.7rem;
-  }
-
-  .social-results-metric-card p:first-child {
-    font-size: 0.48rem;
-  }
-
-  .social-results-metric-card p:last-child {
-    margin-top: 0.25rem;
-    font-size: clamp(0.75rem, 1vw, 1rem);
-    line-height: 1.15;
-  }
-
-  .social-results-toggles {
-    flex: none;
-    gap: 0.35rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .social-results-toggles button {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.48rem;
-  }
-
-  .social-results-chart {
-    flex: 1;
-    min-height: 5.5rem;
-    height: auto;
-  }
-
-  .social-results-split {
-    flex: none;
-    margin-top: 0.5rem;
-  }
-
-  .social-results-split > p {
-    margin-bottom: 0.25rem;
-    font-size: 0.5rem;
-  }
-
-  .social-results-bar-chart {
-    height: 3.75rem;
-  }
-
-  .social-results-play {
-    top: 0.5rem;
-    right: 0.5rem;
-    width: 1.6rem;
-    height: 1.6rem;
-  }
-
-  .social-results-instagram {
-    right: 0.5rem;
-    bottom: 0.5rem;
-  }
+.social-stage-bg {
+  background: radial-gradient(circle at 50% 42%, rgba(120, 120, 130, 0.14) 0%, rgba(120, 120, 130, 0.03) 55%, transparent 80%);
 }
 
-@media (max-width: 1023px), (max-height: 699px) {
-  .social-results-grid {
-    grid-template-areas:
-      "account"
-      "campaign"
-      "feed"
-      "reels";
-    grid-template-columns: minmax(0, 1fr);
+.social-phone-frame {
+  box-shadow:
+    0 28px 60px -18px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+
+.social-float-card {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-float-card {
+    transition: none;
   }
 }

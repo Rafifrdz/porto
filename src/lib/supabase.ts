@@ -22,6 +22,10 @@ export type Project = {
   description: string;
   link?: string;
   gallery?: string[];
+  model_url?: string;
+  video_url?: string;
+  breakdown_image?: string;
+  tools?: string;
   sort_order?: number;
   created_at?: string;
 };

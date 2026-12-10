@@ -1,6 +1,22 @@
-import { useState } from "react";
-import { ArrowUpRight, Eye, Heart, Play, TrendingUp } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  BarChart3,
+  Bookmark,
+  Eye,
+  Film,
+  Heart,
+  Image as ImageIcon,
+  LayoutGrid,
+  Megaphone,
+  MessageCircle,
+  Play,
+  Send,
+  Ticket,
+  TrendingUp,
+} from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Area,
   AreaChart,
@@ -17,8 +33,8 @@ import {
   socialResults,
   type AccountInsight,
   type AccountMetric,
-  type CampaignMetric,
   type CampaignInsight,
+  type CampaignMetric,
   type SocialContentBase,
   type SocialMetric,
   type SocialResult,
@@ -28,6 +44,15 @@ import "./SocialResults.css";
 
 type ChartMetric = SocialMetric | AccountMetric | CampaignMetric;
 type MetricOption = { key: ChartMetric; label: string };
+type ResultCategory = "all" | "account" | "reels" | "feed" | "campaign";
+
+const categoryTabs: { id: ResultCategory; label: string; icon: typeof LayoutGrid }[] = [
+  { id: "all", label: "All", icon: LayoutGrid },
+  { id: "account", label: "Account", icon: BarChart3 },
+  { id: "reels", label: "Reels", icon: Film },
+  { id: "feed", label: "Feed", icon: ImageIcon },
+  { id: "campaign", label: "Campaign", icon: Megaphone },
+];
 
 const contentMetricOptions: MetricOption[] = [
   { key: "views", label: "Views" },
@@ -80,10 +105,6 @@ function getAccountGrowthPct(result: AccountInsight) {
   return netGrowth == null ? null : (netGrowth / result.followersStart) * 100;
 }
 
-function isInsight(result: SocialResult): result is AccountInsight | CampaignInsight {
-  return result.type === "insight";
-}
-
 function isAccountInsight(result: SocialResult): result is AccountInsight {
   return result.type === "insight" && result.kind === "account";
 }
@@ -96,7 +117,23 @@ function isContent(result: SocialResult): result is SocialContentBase {
   return result.type === "feed" || result.type === "reels";
 }
 
-function getTimelineValue(result: SocialResult, point: SocialTimelinePoint | AccountInsight["timeline"][number] | CampaignInsight["timeline"][number], metric: ChartMetric) {
+function getResultCategory(result: SocialResult): Exclude<ResultCategory, "all"> {
+  if (isAccountInsight(result)) return "account";
+  if (isCampaignInsight(result)) return "campaign";
+  return result.type;
+}
+
+function getResultLabel(result: SocialResult) {
+  if (isAccountInsight(result)) return result.title || "Account Overview";
+  if (isCampaignInsight(result)) return result.title || "Campaign Promo";
+  return result.title ?? (result.type === "reels" ? "Instagram Reel" : "Instagram Feed");
+}
+
+function getTimelineValue(
+  result: SocialResult,
+  point: SocialTimelinePoint | AccountInsight["timeline"][number] | CampaignInsight["timeline"][number],
+  metric: ChartMetric,
+) {
   if (isAccountInsight(result)) {
     if (metric === "followers") return "followers" in point ? point.followers ?? null : null;
     if (metric === "reach") return "reach" in point ? point.reach ?? null : null;
@@ -109,13 +146,20 @@ function getTimelineValue(result: SocialResult, point: SocialTimelinePoint | Acc
     return null;
   }
   switch (metric) {
-    case "views": return "views" in point ? point.views ?? null : null;
-    case "reach": return "reach" in point ? point.reach ?? null : null;
-    case "likes": return "likes" in point ? point.likes ?? null : null;
-    case "comments": return "comments" in point ? point.comments ?? null : null;
-    case "shares": return "shares" in point ? point.shares ?? null : null;
-    case "saves": return "saves" in point ? point.saves ?? null : null;
-    default: return null;
+    case "views":
+      return "views" in point ? point.views ?? null : null;
+    case "reach":
+      return "reach" in point ? point.reach ?? null : null;
+    case "likes":
+      return "likes" in point ? point.likes ?? null : null;
+    case "comments":
+      return "comments" in point ? point.comments ?? null : null;
+    case "shares":
+      return "shares" in point ? point.shares ?? null : null;
+    case "saves":
+      return "saves" in point ? point.saves ?? null : null;
+    default:
+      return null;
   }
 }
 
@@ -124,16 +168,18 @@ function getChartData(result: SocialResult, metric: ChartMetric) {
     const value = getTimelineValue(result, point, metric);
     if (value == null || !Number.isFinite(value)) return [];
     const pointDate = "date" in point ? point.date : null;
-    return [{
-      ...point,
-      value,
-      chartX: isCampaignInsight(result) ? pointDate ?? point.label : point.label,
-      chartLabel: point.label,
-      isCampaignStart:
-        isCampaignInsight(result) &&
-        Boolean(result.startDate) &&
-        (pointDate === result.startDate || (!pointDate && index === 0)),
-    }];
+    return [
+      {
+        ...point,
+        value,
+        chartX: isCampaignInsight(result) ? pointDate ?? point.label : point.label,
+        chartLabel: point.label,
+        isCampaignStart:
+          isCampaignInsight(result) &&
+          Boolean(result.startDate) &&
+          (pointDate === result.startDate || (!pointDate && index === 0)),
+      },
+    ];
   });
 }
 
@@ -155,46 +201,6 @@ function getEngagementRate(result: SocialContentBase) {
   return isAvailableMetric(result.engagementRate) ? result.engagementRate : calculateEngagementRate(result);
 }
 
-function InsightCard({ result }: { result: AccountInsight | CampaignInsight }) {
-  const isAccount = result.kind === "account";
-  const change = isAccount ? getAccountGrowthPct(result) : result.ticketsSold;
-
-  return (
-    <>
-      {result.image ? (
-        <img
-          src={result.image}
-          alt={result.title}
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 bg-muted/30 bg-[radial-gradient(ellipse_at_top_right,var(--color-muted-foreground)/12%,transparent_65%)]"
-        />
-      )}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/35 to-transparent"
-      />
-      <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 sm:p-5">
-        <span className="social-results-insight-title rounded-md bg-black/45 px-2 py-1 font-display text-xs font-bold uppercase tracking-tight text-white shadow-sm backdrop-blur-sm sm:text-sm">
-          {result.title}
-        </span>
-        {change != null && Number.isFinite(change) && (
-          <span className="social-results-insight-badge inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-black/55 px-2.5 py-1.5 text-[9px] font-bold text-white shadow-sm backdrop-blur-sm sm:text-[10px]">
-            <TrendingUp aria-hidden="true" className="h-3 w-3" />
-            {isAccount
-              ? `${change > 0 ? "+" : ""}${change.toFixed(1)}%`
-              : `${formatNumber(change)} tiket terjual`}
-          </span>
-        )}
-      </span>
-    </>
-  );
-}
-
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="social-results-metric-card min-w-0 rounded-2xl border border-muted/30 bg-background/40 p-4">
@@ -204,11 +210,489 @@ function MetricCard({ label, value }: { label: string; value: string }) {
   );
 }
 
+/* ─── Layered Device Mockup Showcase (All View) ─────────────────────────────── */
+function AllMockupCollage({
+  accountItem,
+  feedItem,
+  reelItem,
+  campaignItem,
+  selectedId,
+  onSelect,
+}: {
+  accountItem?: AccountInsight;
+  feedItem?: SocialContentBase;
+  reelItem?: SocialContentBase;
+  campaignItem?: CampaignInsight;
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  const growthPct = accountItem ? getAccountGrowthPct(accountItem) : null;
+
+  return (
+    <div className="relative flex flex-col items-center justify-center py-6 px-3 sm:py-8 sm:px-6 min-h-[480px] lg:min-h-[540px]">
+      {/* Subtle Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] rounded-full bg-primary/10 blur-[90px]"
+      />
+
+      {/* Desktop Layered Phone + Floating Cards Composition */}
+      <div className="relative w-full max-w-[520px] mx-auto flex flex-col items-center">
+        {/* CENTER: Realistic Smartphone Device Frame */}
+        <div
+          className={`social-phone-frame relative z-10 w-[235px] sm:w-[260px] rounded-[2.4rem] bg-zinc-950 p-2.5 border-2 transition-all duration-300 ${
+            accountItem && selectedId === accountItem.id
+              ? "border-foreground/70 ring-2 ring-foreground/20"
+              : "border-zinc-800"
+          }`}
+        >
+          {/* Phone Screen */}
+          <div className="relative rounded-[1.85rem] bg-[#0b0d10] overflow-hidden text-white">
+            {/* Status Bar & Dynamic Island */}
+            <div className="flex items-center justify-between px-4 pt-2.5 pb-1.5">
+              <span className="text-[9px] font-mono text-white/70">9:41</span>
+              <div className="w-16 h-4 rounded-full bg-black border border-white/10" />
+              <div className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="text-[8px] font-mono text-white/60">5G</span>
+              </div>
+            </div>
+
+            {/* IG App Header */}
+            <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/10">
+              <div className="flex items-center gap-1 text-[10px] font-bold tracking-tight">
+                <span>juragan99trans</span>
+                <BadgeCheck className="w-3 h-3 text-sky-400 fill-sky-400/20" />
+              </div>
+              <span className="text-[9px] font-mono text-white/50">IG Profile</span>
+            </div>
+
+            {/* Account Overview Uncropped Screenshot inside Phone */}
+            {accountItem && (
+              <button
+                type="button"
+                onClick={() => onSelect(accountItem.id)}
+                onMouseEnter={() => onSelect(accountItem.id)}
+                aria-label="Select Account Overview"
+                className="block w-full text-left group/acc focus-visible:outline-none"
+              >
+                <div className="p-2 bg-[#0d1015]">
+                  {accountItem.image && (
+                    <img
+                      src={accountItem.image}
+                      alt={accountItem.title}
+                      className="w-full h-auto block rounded-lg"
+                    />
+                  )}
+                </div>
+                <div className="px-3 pb-2.5 flex items-center justify-between text-[9px] text-white/70">
+                  <span className="font-mono uppercase tracking-wider">Account Overview</span>
+                  {accountItem.followersNow && (
+                    <span className="font-bold text-white">{formatNumber(accountItem.followersNow)}</span>
+                  )}
+                </div>
+              </button>
+            )}
+
+            {/* Campaign Promo inside Lower Phone Screen */}
+            {campaignItem && (
+              <button
+                type="button"
+                onClick={() => onSelect(campaignItem.id)}
+                onMouseEnter={() => onSelect(campaignItem.id)}
+                aria-label="Select Campaign Promo"
+                className={`block w-full text-left border-t border-white/10 p-2 transition-colors ${
+                  selectedId === campaignItem.id ? "bg-white/10" : "hover:bg-white/5"
+                }`}
+              >
+                <div className="flex items-center justify-between px-1 mb-1.5">
+                  <span className="text-[8px] font-mono uppercase tracking-widest text-white/60">
+                    Campaign Highlight
+                  </span>
+                  {campaignItem.ticketsSold && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 text-[8px] font-mono font-bold">
+                      <Ticket className="w-2.5 h-2.5" />
+                      {formatNumber(campaignItem.ticketsSold)}
+                    </span>
+                  )}
+                </div>
+                {campaignItem.image && (
+                  <img
+                    src={campaignItem.image}
+                    alt={campaignItem.title}
+                    className="w-full h-auto block rounded-lg"
+                  />
+                )}
+              </button>
+            )}
+
+            {/* Bottom Home Indicator */}
+            <div className="flex justify-center py-2 bg-[#0b0d10]">
+              <div className="w-20 h-1 rounded-full bg-white/25" />
+            </div>
+          </div>
+        </div>
+
+        {/* FLOATING BADGE: Top-Left Growth Pill */}
+        {accountItem && growthPct != null && (
+          <button
+            type="button"
+            onClick={() => onSelect(accountItem.id)}
+            className="hidden sm:inline-flex items-center gap-1.5 absolute top-3 left-2 sm:left-4 z-30 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-lg text-[10px] font-mono font-bold text-foreground hover:scale-105 transition-transform"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <TrendingUp className="w-3 h-3 text-emerald-500" />
+            +{growthPct.toFixed(1)}% Growth
+          </button>
+        )}
+
+        {/* FLOATING LEFT CARD: Instagram Feed (Uncropped, Compact) */}
+        {feedItem && (
+          <div
+            onClick={() => onSelect(feedItem.id)}
+            onMouseEnter={() => onSelect(feedItem.id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(feedItem.id);
+              }
+            }}
+            aria-label="Select Instagram Feed"
+            className={`social-float-card sm:absolute sm:left-0 sm:bottom-6 z-20 mt-4 sm:mt-0 w-[165px] sm:w-[150px] md:w-[162px] rounded-2xl overflow-hidden bg-background border-2 shadow-2xl cursor-pointer ${
+              selectedId === feedItem.id
+                ? "border-foreground ring-2 ring-foreground/20 sm:-rotate-1 scale-[1.03] z-30"
+                : "border-white/70 dark:border-zinc-700 sm:-rotate-3 hover:rotate-0 hover:scale-[1.03]"
+            }`}
+          >
+            <img
+              src={feedItem.thumbnail}
+              alt="Instagram Feed"
+              className="w-full h-auto block"
+            />
+            <div className="px-2.5 py-1.5 bg-background/95 flex items-center justify-between text-[9px] font-mono">
+              <span className="font-bold uppercase tracking-wider text-foreground">Feed</span>
+              {feedItem.metrics.views && (
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  <Eye className="w-2.5 h-2.5" />
+                  {formatNumber(feedItem.metrics.views)}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* FLOATING RIGHT CARD: Instagram Reels (Uncropped, Compact) */}
+        {reelItem && (
+          <div
+            onClick={() => onSelect(reelItem.id)}
+            onMouseEnter={() => onSelect(reelItem.id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(reelItem.id);
+              }
+            }}
+            aria-label="Select Instagram Reel"
+            className={`social-float-card sm:absolute sm:right-0 sm:top-10 z-20 mt-4 sm:mt-0 w-[155px] sm:w-[142px] md:w-[154px] rounded-2xl overflow-hidden bg-background border-2 shadow-2xl cursor-pointer ${
+              selectedId === reelItem.id
+                ? "border-foreground ring-2 ring-foreground/20 sm:rotate-1 scale-[1.03] z-30"
+                : "border-white/70 dark:border-zinc-700 sm:rotate-3 hover:rotate-0 hover:scale-[1.03]"
+            }`}
+          >
+            <div className="relative">
+              <img
+                src={reelItem.thumbnail}
+                alt="Instagram Reel"
+                className="w-full h-auto block"
+              />
+              <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/65 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white">
+                <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
+              </span>
+            </div>
+            <div className="px-2.5 py-1.5 bg-background/95 flex items-center justify-between text-[9px] font-mono">
+              <span className="font-bold uppercase tracking-wider text-foreground">Reels</span>
+              {reelItem.metrics.views && (
+                <span className="inline-flex items-center gap-1 text-foreground font-bold">
+                  <Eye className="w-2.5 h-2.5" />
+                  {formatNumber(reelItem.metrics.views)}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* FLOATING BADGE: Bottom-Right Engagement Pill */}
+        {reelItem && reelItem.metrics.likes && (
+          <button
+            type="button"
+            onClick={() => onSelect(reelItem.id)}
+            className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-4 right-4 z-30 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-lg text-[10px] font-mono font-bold text-foreground hover:scale-105 transition-transform"
+          >
+            <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+            {formatNumber(reelItem.metrics.likes)} Likes
+          </button>
+        )}
+      </div>
+
+      {/* Subtle Interactive Helper Caption */}
+      <p className="mt-6 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground text-center">
+        Hover atau klik item di mockup untuk lihat detail grafik
+      </p>
+    </div>
+  );
+}
+
+/* ─── Spotlight Category Mockups (Compact, Uncropped, Styled) ───────────────── */
+function CategorySpotlight({
+  result,
+}: {
+  result: SocialResult;
+}) {
+  // 1. ACCOUNT SPOTLIGHT — Browser/App Window Frame
+  if (isAccountInsight(result)) {
+    const growthPct = getAccountGrowthPct(result);
+    return (
+      <div className="relative flex flex-col items-center justify-center py-8 px-4 sm:px-8 min-h-[460px] lg:min-h-[520px]">
+        <div className="relative w-full max-w-[430px]">
+          {growthPct != null && (
+            <div className="inline-flex items-center gap-1.5 absolute -top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-foreground text-background shadow-lg text-[10px] font-mono font-bold">
+              <TrendingUp className="w-3 h-3" />
+              +{growthPct.toFixed(1)}% Growth
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-muted/50 bg-[#0d1015] shadow-2xl overflow-hidden">
+            {/* Window Top Chrome */}
+            <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-white/10">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+              </div>
+              <span className="text-[10px] font-mono text-white/60">
+                instagram.com/{result.handle?.replace("@", "") || "profile"}
+              </span>
+              <div className="w-8" />
+            </div>
+
+            {result.image && (
+              <div className="p-2.5">
+                <img
+                  src={result.image}
+                  alt={result.title}
+                  className="w-full h-auto block rounded-xl"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Floating Bottom Summary Pill */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <p className="text-xs font-display font-bold uppercase tracking-tight">
+                {result.accountName || result.title}
+              </p>
+              <p className="text-[11px] text-muted-foreground">{result.period}</p>
+            </div>
+            {result.followersNow && (
+              <span className="px-3 py-1 rounded-full border border-muted/40 bg-background text-xs font-mono font-bold">
+                {formatNumber(result.followersNow)} Followers
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. CAMPAIGN SPOTLIGHT — Floating Presentation Card
+  if (isCampaignInsight(result)) {
+    return (
+      <div className="relative flex flex-col items-center justify-center py-8 px-4 sm:px-8 min-h-[460px] lg:min-h-[520px]">
+        <div className="relative w-full max-w-[440px]">
+          {result.ticketsSold && (
+            <div className="inline-flex items-center gap-1.5 absolute -top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-foreground text-background shadow-lg text-[10px] font-mono font-bold">
+              <Ticket className="w-3 h-3" />
+              {formatNumber(result.ticketsSold)} Tiket Terjual
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-muted/50 bg-background p-2.5 shadow-2xl">
+            {result.image && (
+              <img
+                src={result.image}
+                alt={result.title}
+                className="w-full h-auto block rounded-xl"
+              />
+            )}
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-3 px-1">
+            <div>
+              <p className="text-xs font-display font-bold uppercase tracking-tight">
+                {result.title}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {result.campaignName || result.summary}
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full border border-muted/40 bg-background text-[10px] font-mono uppercase tracking-wider">
+              Campaign
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. REELS SPOTLIGHT — Compact iPhone Frame
+  if (result.type === "reels") {
+    return (
+      <div className="relative flex flex-col items-center justify-center py-6 px-4 min-h-[460px] lg:min-h-[520px]">
+        <div className="relative">
+          {/* Floating Left Stat */}
+          {result.metrics.views && (
+            <div className="hidden sm:inline-flex items-center gap-1.5 absolute top-14 -left-10 z-20 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-xl text-[10px] font-mono font-bold">
+              <Eye className="w-3 h-3" />
+              {formatNumber(result.metrics.views)} Views
+            </div>
+          )}
+
+          {/* Floating Right Stat */}
+          {result.metrics.likes && (
+            <div className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-20 -right-10 z-20 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-xl text-[10px] font-mono font-bold">
+              <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+              {formatNumber(result.metrics.likes)}
+            </div>
+          )}
+
+          {/* Compact Phone Frame */}
+          <div className="social-phone-frame w-[230px] sm:w-[250px] rounded-[2.3rem] bg-zinc-950 p-2.5 border-2 border-zinc-800">
+            <div className="rounded-[1.8rem] overflow-hidden bg-black">
+              <div className="flex items-center justify-center py-2 bg-black">
+                <div className="w-16 h-3.5 rounded-full bg-zinc-900 border border-white/10" />
+              </div>
+              <div className="relative">
+                <img
+                  src={result.thumbnail}
+                  alt={getResultLabel(result)}
+                  className="w-full h-auto block"
+                />
+                <span className="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/65 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white">
+                  <Play className="w-3 h-3 fill-current ml-0.5" />
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-950 text-white">
+                <span className="text-[10px] font-mono text-white/75">@juragan99trans</span>
+                {result.instagramUrl && (
+                  <a
+                    href={result.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-white hover:underline"
+                  >
+                    Watch <ArrowUpRight className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 4. FEED SPOTLIGHT — Compact Instagram Post Card Mockup
+  return (
+    <div className="relative flex flex-col items-center justify-center py-6 px-4 min-h-[460px] lg:min-h-[520px]">
+      <div className="relative">
+        {result.metrics.views && (
+          <div className="hidden sm:inline-flex items-center gap-1.5 absolute -top-3 -right-10 z-20 px-3 py-1.5 rounded-full bg-foreground text-background shadow-xl text-[10px] font-mono font-bold">
+            <Eye className="w-3 h-3" />
+            {formatNumber(result.metrics.views)} Views
+          </div>
+        )}
+
+        <div className="w-[260px] sm:w-[285px] rounded-2xl border border-muted/50 bg-background shadow-2xl overflow-hidden">
+          {/* IG Post Header */}
+          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-muted/30">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[9px] font-bold">
+                J99
+              </div>
+              <div className="flex items-center gap-1 text-[11px] font-bold">
+                <span>juragan99trans</span>
+                <BadgeCheck className="w-3.5 h-3.5 text-sky-500" />
+              </div>
+            </div>
+            {result.instagramUrl && (
+              <a
+                href={result.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5"
+              >
+                IG <ArrowUpRight className="w-3 h-3" />
+              </a>
+            )}
+          </div>
+
+          {/* Uncropped Feed Image */}
+          <img
+            src={result.thumbnail}
+            alt={getResultLabel(result)}
+            className="w-full h-auto block"
+          />
+
+          {/* IG Action Bar */}
+          <div className="flex items-center justify-between px-3.5 py-2.5 border-t border-muted/30 text-foreground/80">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono">
+                <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
+                {result.metrics.likes ? formatNumber(result.metrics.likes) : ""}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono">
+                <MessageCircle className="w-3.5 h-3.5" />
+                {result.metrics.comments ? formatNumber(result.metrics.comments) : ""}
+              </span>
+              <Send className="w-3.5 h-3.5" />
+            </div>
+            <Bookmark className="w-3.5 h-3.5" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function SocialResults() {
   const shouldReduceMotion = useReducedMotion();
+  const [activeCategory, setActiveCategory] = useState<ResultCategory>("all");
   const [selectedId, setSelectedId] = useState(socialResults[0]?.id ?? "");
   const [selectedMetric, setSelectedMetric] = useState<ChartMetric>("views");
-  const selectedResult = socialResults.find((result) => result.id === selectedId) ?? socialResults[0];
+
+  const visibleResults = useMemo(() => {
+    if (activeCategory === "all") return socialResults;
+    return socialResults.filter((item) => getResultCategory(item) === activeCategory);
+  }, [activeCategory]);
+
+  const selectedResult =
+    visibleResults.find((result) => result.id === selectedId) ??
+    visibleResults[0] ??
+    socialResults[0];
+
+  const handleCategoryChange = (category: ResultCategory) => {
+    setActiveCategory(category);
+    if (category !== "all") {
+      const firstMatch = socialResults.find((item) => getResultCategory(item) === category);
+      if (firstMatch) setSelectedId(firstMatch.id);
+    }
+  };
+
   const activeMetricOptions = selectedResult
     ? (isAccountInsight(selectedResult)
         ? accountMetricOptions
@@ -222,171 +706,110 @@ export default function SocialResults() {
         selectedResult.timeline.some((point) => isAvailableMetric(getTimelineValue(selectedResult, point, option.key))),
       )
     : [];
+
   const chartMetric = activeMetricOptions.some((option) => option.key === selectedMetric)
     ? selectedMetric
     : activeMetricOptions[0]?.key ?? selectedMetric;
-  const chartData = selectedResult && activeMetricOptions.length > 0
-    ? getChartData(selectedResult, chartMetric)
-    : [];
-  const reveal = shouldReduceMotion ? false : { opacity: 0, y: 24 };
+
+  const chartData =
+    selectedResult && activeMetricOptions.length > 0
+      ? getChartData(selectedResult, chartMetric)
+      : [];
+
+  const reveal = shouldReduceMotion ? false : { opacity: 0, y: 16 };
   const revealIn = shouldReduceMotion ? {} : { opacity: 1, y: 0 };
+
+  const accountItem = socialResults.find(isAccountInsight);
+  const campaignItem = socialResults.find(isCampaignInsight);
+  const feedItem = socialResults.find((item): item is SocialContentBase => item.type === "feed");
+  const reelItem = socialResults.find((item): item is SocialContentBase => item.type === "reels");
 
   return (
     <section id="social-results" className="social-results-section px-6 md:px-12 py-24 border-t border-muted">
-      <div className="social-results-heading mb-12">
-        <span className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground block mb-4">
-          Content Performance
-        </span>
-        <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tighter">Result</h2>
+      {/* Header Row with Category Selector right next to RESULT */}
+      <div className="social-results-heading mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <span className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground block mb-4">
+            Content Performance
+          </span>
+          <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tighter leading-none">
+            Result
+          </h2>
+        </div>
+
+        {/* Category Selector */}
+        <div
+          role="tablist"
+          aria-label="Filter result category"
+          className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full border border-muted/40 bg-muted/20 self-start lg:self-end"
+        >
+          {categoryTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeCategory === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={isActive}
+                onClick={() => handleCategoryChange(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-mono uppercase tracking-wider transition-all duration-300 ${
+                  isActive
+                    ? "bg-foreground text-background font-bold shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background/60"
+                }`}
+              >
+                <Icon aria-hidden="true" className="w-3.5 h-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {selectedResult ? (
-        <div className="social-results-layout grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <motion.div
-            initial={reveal}
-            whileInView={revealIn}
-            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="social-results-grid grid grid-cols-1 gap-4 p-1 sm:grid-cols-2"
-            aria-label="Social media content"
-          >
-            {socialResults.map((result) => {
-              const isSelected = result.id === selectedResult.id;
-              const aspectClass = {
-                landscape: "aspect-video",
-                feed: "aspect-[4/5]",
-                reels: "aspect-[9/16]",
-              }[result.aspect];
-
-              return (
-                <article
-                  key={result.id}
-                  data-layout={
-                    isAccountInsight(result)
-                      ? "account"
-                      : isCampaignInsight(result)
-                        ? "campaign"
-                        : result.type
-                  }
-                  className={`group relative isolate w-full overflow-hidden rounded-2xl border bg-muted/20 shadow-xl transition-[border-color,box-shadow] duration-300 ${
-                    isSelected
-                      ? "border-primary/70 shadow-[inset_0_0_0_2px_var(--color-primary)]"
-                      : "border-muted/30"
-                  } motion-reduce:transition-none`}
+        <div className="social-results-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-8 items-stretch">
+          {/* Left Stage — Compact Layered Device Mockup Showcase */}
+          <div className="social-stage-bg relative rounded-3xl border border-muted/30 overflow-hidden flex flex-col justify-center">
+            <AnimatePresence mode="wait">
+              {activeCategory === "all" ? (
+                <motion.div
+                  key="all"
+                  initial={reveal}
+                  animate={revealIn}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
                 >
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    aria-label={`Select ${result.title ?? (isContent(result) ? `Instagram ${result.type}` : result.id)} to view its analytics`}
-                    onClick={() => setSelectedId(result.id)}
-                    onMouseEnter={() => setSelectedId(result.id)}
-                    onFocus={() => setSelectedId(result.id)}
-                    className={`social-results-card-button relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${aspectClass}`}
-                  >
-                    {isContent(result) ? (
-                      <>
-                        <img
-                          src={result.thumbnail}
-                          alt={
-                            result.title ??
-                            (result.type === "reels" ? "Instagram Reels video thumbnail" : "Instagram feed design preview")
-                          }
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                          }}
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
-                        />
-                        {result.type === "reels" && (
-                          <span
-                            aria-hidden="true"
-                            className="social-results-play absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/50 bg-black/50 text-white shadow-lg backdrop-blur-sm"
-                          >
-                            <Play className="ml-0.5 h-3 w-3 fill-current" />
-                          </span>
-                        )}
-                        <span
-                          aria-hidden="true"
-                          className={`social-results-overlay pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/80 to-transparent p-4 pb-12 text-left text-white transition-[opacity,transform] duration-300 ease-out ${
-                            isSelected
-                              ? "translate-y-0 opacity-100"
-                              : "translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
-                          } motion-reduce:transform-none motion-reduce:transition-none`}
-                        >
-                          {result.title && (
-                            <span className="mb-1 line-clamp-1 font-display text-[clamp(0.65rem,1.2cqi,0.875rem)] font-bold uppercase tracking-tight">
-                              {result.title}
-                            </span>
-                          )}
-                          {result.description && (
-                            <span className="line-clamp-2 text-[clamp(0.6rem,1cqi,0.75rem)] leading-relaxed text-white/90">
-                              {result.description}
-                            </span>
-                          )}
-                          {(isAvailableMetric(result.metrics.likes) || isAvailableMetric(result.metrics.views)) && (
-                            <span className="mt-2 flex items-center gap-3 text-[clamp(0.6rem,1cqi,0.75rem)] font-medium text-white/95">
-                              {isAvailableMetric(result.metrics.likes) && (
-                                <span className="inline-flex items-center gap-1.5">
-                                  <Heart aria-hidden="true" className="h-[clamp(0.65rem,1cqi,0.875rem)] w-[clamp(0.65rem,1cqi,0.875rem)]" />
-                                  {formatNumber(result.metrics.likes)}
-                                </span>
-                              )}
-                              {isAvailableMetric(result.metrics.views) && (
-                                <span className="inline-flex items-center gap-1.5">
-                                  <Eye aria-hidden="true" className="h-[clamp(0.65rem,1cqi,0.875rem)] w-[clamp(0.65rem,1cqi,0.875rem)]" />
-                                  {formatNumber(result.metrics.views)}
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </span>
-                      </>
-                    ) : (
-                      <InsightCard result={result} />
-                    )}
-                  </button>
+                  <AllMockupCollage
+                    accountItem={accountItem}
+                    feedItem={feedItem}
+                    reelItem={reelItem}
+                    campaignItem={campaignItem}
+                    selectedId={selectedResult.id}
+                    onSelect={setSelectedId}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={activeCategory}
+                  initial={reveal}
+                  animate={revealIn}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                >
+                  <CategorySpotlight result={selectedResult} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
-                  {isContent(result) && result.instagramUrl && (
-                    <a
-                      href={result.instagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Lihat ${result.title ?? (result.type === "reels" ? "Instagram Reel" : "Instagram Feed")} di Instagram (opens in a new tab)`}
-                      onClick={(event) => event.stopPropagation()}
-                      className={`social-results-instagram absolute bottom-3 right-3 inline-flex translate-y-2 items-center gap-1 rounded-full border border-white/30 bg-black/80 px-2.5 py-1.5 text-[clamp(0.5rem,0.85cqi,0.625rem)] font-bold uppercase tracking-[0.1em] text-white opacity-0 shadow-lg backdrop-blur-sm transition-[opacity,transform,background-color] duration-300 hover:bg-black focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
-                        isSelected ? "translate-y-0 opacity-100" : ""
-                      } motion-reduce:transform-none motion-reduce:transition-none`}
-                    >
-                      Lihat di Instagram
-                      <ArrowUpRight aria-hidden="true" className="h-3 w-3" />
-                    </a>
-                  )}
-
-                  {isInsight(result) && result.instagramUrl && (
-                    <a
-                      href={result.instagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Lihat ${result.title} di Instagram (opens in a new tab)`}
-                      onClick={(event) => event.stopPropagation()}
-                      className="absolute bottom-3 right-3 inline-flex translate-y-2 items-center gap-1.5 rounded-full border border-white/30 bg-black/70 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.1em] text-white opacity-0 shadow-lg transition-[opacity,transform] duration-300 hover:bg-black focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
-                    >
-                      Lihat di Instagram
-                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </article>
-              );
-            })}
-          </motion.div>
-
+          {/* Right Panel — Performance Analytics */}
           <motion.div
             key={selectedResult.id}
             initial={reveal}
-            whileInView={revealIn}
-            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="social-results-analytics min-w-0 rounded-3xl border border-muted/30 bg-muted/10 p-5 sm:p-7"
+            animate={revealIn}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="social-results-analytics min-w-0 rounded-3xl border border-muted/30 bg-muted/10 p-5 sm:p-7 flex flex-col"
             aria-live="polite"
           >
             <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -395,7 +818,7 @@ export default function SocialResults() {
                   Performance overview
                 </span>
                 <h3 className="mt-2 font-display text-xl font-bold uppercase tracking-tight">
-                  {selectedResult.title ?? (selectedResult.type === "reels" ? "Instagram Reel" : "Instagram Feed")}
+                  {getResultLabel(selectedResult)}
                 </h3>
               </div>
               <span className="text-xs text-muted-foreground">
@@ -407,7 +830,7 @@ export default function SocialResults() {
               </span>
             </div>
 
-            <div className="social-results-metrics mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="social-results-metrics mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {isAccountInsight(selectedResult) && isAvailableMetric(selectedResult.followersNow) && (
                 <MetricCard label="Total Followers" value={formatNumber(selectedResult.followersNow)} />
               )}
@@ -489,24 +912,24 @@ export default function SocialResults() {
             {activeMetricOptions.length > 0 && (
               <div className="social-results-toggles mb-5 flex flex-wrap gap-2" aria-label="Choose chart metric">
                 {activeMetricOptions.map((metric) => (
-                <button
-                  key={metric.key}
-                  type="button"
-                  aria-pressed={chartMetric === metric.key}
-                  onClick={() => setSelectedMetric(metric.key)}
-                  className={`rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                    chartMetric === metric.key
-                      ? "border-primary/40 bg-primary text-primary-foreground"
-                      : "border-muted/30 bg-background/40 text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {metric.label}
-                </button>
-              ))}
+                  <button
+                    key={metric.key}
+                    type="button"
+                    aria-pressed={chartMetric === metric.key}
+                    onClick={() => setSelectedMetric(metric.key)}
+                    className={`rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      chartMetric === metric.key
+                        ? "border-primary/40 bg-primary text-primary-foreground"
+                        : "border-muted/30 bg-background/40 text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {metric.label}
+                  </button>
+                ))}
               </div>
             )}
 
-            <div className="social-results-chart h-[280px] w-full" aria-label={`${chartMetric} over time`}>
+            <div className="social-results-chart flex-1 min-h-[260px] w-full" aria-label={`${chartMetric} over time`}>
               {chartData.length >= 2 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart

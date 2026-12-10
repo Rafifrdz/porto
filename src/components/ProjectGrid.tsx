@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Box, Film, Layers } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase, Project } from "@/lib/supabase";
 
@@ -51,6 +51,28 @@ function ParallaxCard({ project }: { project: Project }) {
 
       {/* Extra hover overlay for darkening */}
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500" />
+
+      {/* 3D / Motion Capability Badge */}
+      {(project.model_url || project.video_url || project.breakdown_image) && (
+        <div className="absolute top-5 left-5 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/90">
+          {project.model_url ? (
+            <>
+              <Box className="w-3 h-3" />
+              <span className="text-[9px] font-mono uppercase tracking-widest">3D Interactive</span>
+            </>
+          ) : project.video_url ? (
+            <>
+              <Film className="w-3 h-3" />
+              <span className="text-[9px] font-mono uppercase tracking-widest">Turntable</span>
+            </>
+          ) : (
+            <>
+              <Layers className="w-3 h-3" />
+              <span className="text-[9px] font-mono uppercase tracking-widest">Breakdown</span>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Permanent Gradient Overlay for readability */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-8">

@@ -75,7 +75,7 @@ function Home() {
               transition={{ duration: 0.8 }}
               className="text-3xl md:text-5xl font-display font-medium leading-tight tracking-tight"
             >
-              We believe that <span className="text-muted-foreground italic">great design</span> is not just about aesthetics, but about creating <span className="underline decoration-muted-foreground/30 underline-offset-8">meaningful connections</span> between brands and people.
+              I believe that <span className="text-muted-foreground italic">great visual craft</span>—from photography to 3D worlds—is not just about aesthetics, but about creating <span className="underline decoration-muted-foreground/30 underline-offset-8">meaningful connections</span> between brands and people.
             </motion.p>
           </div>
 

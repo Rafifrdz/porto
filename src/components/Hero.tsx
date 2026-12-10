@@ -22,8 +22,8 @@ export default function Hero() {
   }, []);
 
   const heroName = settings["hero_name"] || "RAFI FIRDAUS";
-  const heroTagline = settings["hero_tagline"] || "Marketing & Multimedia Creative";
-  const heroBio = settings["hero_bio"] || "Crafting strategic visual content that helps brands stand out. As a professional photographer and creative based in Malang, I build strong identities and drive meaningful engagement through impactful storytelling.";
+  const heroTagline = settings["hero_tagline"] || "3D Artist • Photographer • Creative";
+  const heroBio = settings["hero_bio"] || "Crafting strategic visuals—from photography to interactive 3D worlds—that help brands stand out. Based in Malang, I build strong visual identities and drive engagement through impactful storytelling.";
 
   return (
     <>

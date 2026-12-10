@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Edit2, Trash2, X, Save, Upload, GripVertical } from "lucide-react";
+import { Plus, Edit2, Trash2, X, Save, Upload, GripVertical, Box } from "lucide-react";
 import { supabase, Project } from "@/lib/supabase";
 import { useImageUpload } from "@/lib/useImageUpload";
 import {
@@ -98,7 +98,12 @@ export default function ProjectsTab() {
     description: "",
     link: "",
     gallery: [],
+    model_url: "",
+    video_url: "",
+    breakdown_image: "",
+    tools: "",
   });
+  const [isUploadingModel, setIsUploadingModel] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -147,7 +152,7 @@ export default function ProjectsTab() {
 
   async function handleFileUpload(
     e: React.ChangeEvent<HTMLInputElement>,
-    field: "image" | "gallery"
+    field: "image" | "gallery" | "breakdown_image"
   ) {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -159,33 +164,94 @@ export default function ProjectsTab() {
     if (newUrls.length === 0) return;
     if (field === "image") {
       setFormData((prev) => ({ ...prev, image: newUrls[0] }));
+    } else if (field === "breakdown_image") {
+      setFormData((prev) => ({ ...prev, breakdown_image: newUrls[0] }));
     } else {
       setFormData((prev) => ({ ...prev, gallery: [...(prev.gallery || []), ...newUrls] }));
     }
     e.target.value = "";
   }
 
+  async function handleModelUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (ext !== "glb" && ext !== "gltf") {
+      alert("Format harus .glb atau .gltf");
+      e.target.value = "";
+      return;
+    }
+    try {
+      setIsUploadingModel(true);
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase();
+      const path = `models/${Date.now()}-${safeName}`;
+      const { error } = await supabase.storage
+        .from("project-images")
+        .upload(path, file, { contentType: "model/gltf-binary", upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from("project-images").getPublicUrl(path);
+      setFormData((prev) => ({ ...prev, model_url: data.publicUrl }));
+    } catch (err) {
+      console.error("Error uploading 3D model:", err);
+      alert("Gagal upload file 3D. Pastikan ukuran file sesuai limit Supabase Storage.");
+    } finally {
+      setIsUploadingModel(false);
+      e.target.value = "";
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    try {
+    const savePayload = async (payload: Partial<Project>) => {
       if (editingProject) {
         const { error } = await supabase
           .from("projects")
-          .update(formData)
+          .update(payload)
           .eq("id", editingProject.id);
         if (error) throw error;
       } else {
         const maxOrder = projects.length;
         const { error } = await supabase
           .from("projects")
-          .insert([{ ...formData, sort_order: maxOrder }]);
+          .insert([{ ...payload, sort_order: maxOrder }]);
         if (error) throw error;
       }
+    };
+
+    try {
+      await savePayload(formData);
       setIsFormOpen(false);
       setEditingProject(null);
       resetForm();
       fetchProjects();
-    } catch (err) {
+    } catch (err: unknown) {
+      const msg = (err as { message?: string })?.message || "";
+      if (
+        msg.includes("model_url") ||
+        msg.includes("video_url") ||
+        msg.includes("breakdown_image") ||
+        msg.includes("tools") ||
+        msg.includes("column")
+      ) {
+        try {
+          const { model_url, video_url, breakdown_image, tools, ...basePayload } = formData;
+          void model_url;
+          void video_url;
+          void breakdown_image;
+          void tools;
+          await savePayload(basePayload);
+          alert(
+            "Project tersimpan, tapi kolom 3D belum ada di tabel Supabase 'projects'. Jalankan SQL ALTER TABLE untuk mengaktifkan field 3D."
+          );
+          setIsFormOpen(false);
+          setEditingProject(null);
+          resetForm();
+          fetchProjects();
+          return;
+        } catch (fallbackErr) {
+          console.error("Error saving fallback project:", fallbackErr);
+        }
+      }
       console.error("Error saving project:", err);
       alert("Error saving project. Check console.");
     }
@@ -214,6 +280,10 @@ export default function ProjectsTab() {
       description: "",
       link: "",
       gallery: [],
+      model_url: "",
+      video_url: "",
+      breakdown_image: "",
+      tools: "",
     });
   }
 
@@ -412,6 +482,93 @@ export default function ProjectsTab() {
                     onChange={(e) => setFormData({ ...formData, link: e.target.value })}
                     className="w-full bg-muted/50 border border-muted/30 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
                     placeholder="https://..." />
+                </div>
+
+                {/* 3D & Motion Assets */}
+                <div className="pt-4 border-t border-muted/30 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-foreground">
+                    <Box className="w-4 h-4 text-muted-foreground" />
+                    3D &amp; Motion Assets (Optional)
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                        Tools / Render Engine
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.tools || ""}
+                        onChange={(e) => setFormData({ ...formData, tools: e.target.value })}
+                        className="w-full bg-muted/50 border border-muted/30 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                        placeholder="Blender • Cycles • Substance 3D"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                        Turntable Video URL (.mp4/.webm)
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.video_url || ""}
+                        onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                        className="w-full bg-muted/50 border border-muted/30 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                        placeholder="https://.../turntable.mp4"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                        3D Model (.glb / .gltf)
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={formData.model_url || ""}
+                          onChange={(e) => setFormData({ ...formData, model_url: e.target.value })}
+                          className="flex-1 min-w-0 bg-muted/50 border border-muted/30 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-xs"
+                          placeholder="https://.../model.glb"
+                        />
+                        <label className="relative flex items-center justify-center px-3 py-2 rounded-xl bg-muted/50 border border-muted/30 hover:bg-muted transition-colors cursor-pointer text-[10px] font-mono uppercase tracking-wider whitespace-nowrap">
+                          {isUploadingModel ? "..." : "Upload"}
+                          <input
+                            type="file"
+                            accept=".glb,.gltf"
+                            onChange={handleModelUpload}
+                            disabled={isUploadingModel}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                        Clay / Wireframe Breakdown Image
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={formData.breakdown_image || ""}
+                          onChange={(e) => setFormData({ ...formData, breakdown_image: e.target.value })}
+                          className="flex-1 min-w-0 bg-muted/50 border border-muted/30 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-xs"
+                          placeholder="https://.../clay.webp"
+                        />
+                        <label className="relative flex items-center justify-center px-3 py-2 rounded-xl bg-muted/50 border border-muted/30 hover:bg-muted transition-colors cursor-pointer text-[10px] font-mono uppercase tracking-wider whitespace-nowrap">
+                          Upload
+                          <input
+                            type="file"
+                            accept="image/jpeg, image/png, image/webp"
+                            onChange={(e) => handleFileUpload(e, "breakdown_image")}
+                            disabled={uploadStatus !== "idle"}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <button type="submit"
