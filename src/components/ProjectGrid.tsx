@@ -38,58 +38,62 @@ function ParallaxCard({ project }: { project: Project }) {
       to={`/project/${project.slug}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group block relative aspect-video overflow-hidden rounded-2xl bg-muted/20 border border-muted/30"
+      className="group block rounded-3xl border border-muted-foreground/15 bg-muted/55 p-2.5 sm:p-3 hover:-translate-y-1 hover:border-foreground/30 hover:bg-muted/80 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.22)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
     >
-      <motion.img
-        style={{ x: imageX, y: imageY, scale: 1.05 }}
-        whileHover={{ scale: 1.1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        src={project.image}
-        alt={project.title}
-        className="absolute inset-0 w-full h-full object-cover group-hover:brightness-[0.7] transition-[filter] duration-1000"
-      />
+      {/* Clean Cover Frame — 100% unobstructed artwork */}
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-muted/30">
+        <motion.img
+          style={{ x: imageX, y: imageY, scale: 1.03 }}
+          whileHover={{ scale: 1.07 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          src={project.image}
+          alt={project.title}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
 
-      {/* Extra hover overlay for darkening */}
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500" />
-
-      {/* 3D / Motion Capability Badge */}
-      {(project.model_url || project.video_url || project.breakdown_image) && (
-        <div className="absolute top-5 left-5 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/90">
-          {project.model_url ? (
-            <>
-              <Box className="w-3 h-3" />
-              <span className="text-[9px] font-mono uppercase tracking-widest">3D Interactive</span>
-            </>
-          ) : project.video_url ? (
-            <>
-              <Film className="w-3 h-3" />
-              <span className="text-[9px] font-mono uppercase tracking-widest">Turntable</span>
-            </>
-          ) : (
-            <>
-              <Layers className="w-3 h-3" />
-              <span className="text-[9px] font-mono uppercase tracking-widest">Breakdown</span>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Permanent Gradient Overlay for readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-8">
-        <div className="flex justify-between items-end overflow-hidden">
-          <motion.div
-            className="space-y-1 transition-transform duration-700 ease-out group-hover:scale-110 origin-left"
-          >
-            <p className="text-[10px] uppercase tracking-widest text-white/70">{project.category}</p>
-            <h3 className="text-lg md:text-2xl font-display font-bold text-white uppercase tracking-tight leading-tight max-w-[80%]">
-              {project.title}
-            </h3>
-          </motion.div>
-
-          {/* Action Button: slide up on hover for desktop, always visible on mobile */}
-          <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white backdrop-blur-md transform md:translate-y-20 translate-y-0 group-hover:translate-y-0 transition-all duration-700">
-            <ArrowUpRight className="w-5 h-5" />
+        {/* 3D / Motion Capability Badge */}
+        {(project.model_url || project.video_url || project.breakdown_image) && (
+          <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-white/95 shadow-sm">
+            {project.model_url ? (
+              <>
+                <Box className="w-3 h-3" />
+                <span className="text-[9px] font-mono uppercase tracking-widest">3D Interactive</span>
+              </>
+            ) : project.video_url ? (
+              <>
+                <Film className="w-3 h-3" />
+                <span className="text-[9px] font-mono uppercase tracking-widest">Turntable</span>
+              </>
+            ) : (
+              <>
+                <Layers className="w-3 h-3" />
+                <span className="text-[9px] font-mono uppercase tracking-widest">Breakdown</span>
+              </>
+            )}
           </div>
+        )}
+      </div>
+
+      {/* Unified Card Footer — clearly paired with the cover above */}
+      <div className="flex items-center justify-between gap-3 pt-3.5 pb-1.5 px-2">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-medium">
+            <span className="truncate">{project.category}</span>
+            {project.year && (
+              <>
+                <span className="opacity-40">·</span>
+                <span className="shrink-0 tabular-nums">{project.year}</span>
+              </>
+            )}
+          </div>
+          <h3 className="text-base md:text-xl font-display font-bold uppercase tracking-tight leading-snug text-foreground truncate">
+            {project.title}
+          </h3>
+        </div>
+
+        {/* Action Button */}
+        <div className="w-10 h-10 shrink-0 rounded-full border border-muted/50 bg-background flex items-center justify-center text-foreground group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-300">
+          <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </div>
       </div>
     </Link>
