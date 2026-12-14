@@ -23,6 +23,15 @@
     border-color 0.25s ease;
 }
 
+.social-tabs-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.social-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .social-float-card {
     transition: none;

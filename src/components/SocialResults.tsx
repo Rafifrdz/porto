@@ -203,9 +203,9 @@ function getEngagementRate(result: SocialContentBase) {
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="social-results-metric-card min-w-0 rounded-2xl border border-muted/30 bg-background/40 p-4">
-      <p className="text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <p className="mt-2 break-words font-display text-lg font-bold tracking-tight sm:text-xl">{value}</p>
+    <div className="social-results-metric-card min-w-0 rounded-2xl border border-muted/30 bg-background/40 p-3 sm:p-4">
+      <p className="text-[9px] font-medium uppercase tracking-[0.14em] sm:tracking-[0.16em] text-muted-foreground">{label}</p>
+      <p className="mt-1.5 sm:mt-2 break-words font-display text-base sm:text-xl font-bold tracking-tight">{value}</p>
     </div>
   );
 }
@@ -227,44 +227,50 @@ function AllMockupCollage({
   onSelect: (id: string) => void;
 }) {
   const growthPct = accountItem ? getAccountGrowthPct(accountItem) : null;
+  const quickItems = [
+    accountItem ? { id: accountItem.id, label: "Account" } : null,
+    feedItem ? { id: feedItem.id, label: "Feed" } : null,
+    reelItem ? { id: reelItem.id, label: "Reels" } : null,
+    campaignItem ? { id: campaignItem.id, label: "Campaign" } : null,
+  ].filter(Boolean) as { id: string; label: string }[];
 
   return (
-    <div className="relative flex flex-col items-center justify-center py-6 px-3 sm:py-8 sm:px-6 min-h-[480px] lg:min-h-[540px]">
+    <div className="relative flex flex-col items-center justify-center py-5 px-2.5 sm:py-8 sm:px-6 sm:min-h-[480px] lg:min-h-[540px]">
       {/* Subtle Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] rounded-full bg-primary/10 blur-[90px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] rounded-full bg-primary/10 blur-[80px] sm:blur-[90px]"
       />
 
-      {/* Desktop Layered Phone + Floating Cards Composition */}
-      <div className="relative w-full max-w-[520px] mx-auto flex flex-col items-center">
+      {/* Responsive Layered Phone + Floating Cards Composition */}
+      <div className="relative w-full max-w-[335px] sm:max-w-[520px] mx-auto flex flex-col items-center py-4 sm:py-0">
         {/* CENTER: Realistic Smartphone Device Frame */}
         <div
-          className={`social-phone-frame relative z-10 w-[235px] sm:w-[260px] rounded-[2.4rem] bg-zinc-950 p-2.5 border-2 transition-all duration-300 ${
+          className={`social-phone-frame relative z-10 w-[178px] sm:w-[250px] md:w-[260px] rounded-[1.85rem] sm:rounded-[2.4rem] bg-zinc-950 p-1.5 sm:p-2.5 border-2 transition-all duration-300 ${
             accountItem && selectedId === accountItem.id
               ? "border-foreground/70 ring-2 ring-foreground/20"
               : "border-zinc-800"
           }`}
         >
           {/* Phone Screen */}
-          <div className="relative rounded-[1.85rem] bg-[#0b0d10] overflow-hidden text-white">
+          <div className="relative rounded-[1.45rem] sm:rounded-[1.85rem] bg-[#0b0d10] overflow-hidden text-white">
             {/* Status Bar & Dynamic Island */}
-            <div className="flex items-center justify-between px-4 pt-2.5 pb-1.5">
-              <span className="text-[9px] font-mono text-white/70">9:41</span>
-              <div className="w-16 h-4 rounded-full bg-black border border-white/10" />
+            <div className="flex items-center justify-between px-3 sm:px-4 pt-2 sm:pt-2.5 pb-1 sm:pb-1.5">
+              <span className="text-[8px] sm:text-[9px] font-mono text-white/70">9:41</span>
+              <div className="w-11 sm:w-16 h-3 sm:h-4 rounded-full bg-black border border-white/10" />
               <div className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span className="text-[8px] font-mono text-white/60">5G</span>
+                <span className="text-[7px] sm:text-[8px] font-mono text-white/60">5G</span>
               </div>
             </div>
 
             {/* IG App Header */}
-            <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/10">
-              <div className="flex items-center gap-1 text-[10px] font-bold tracking-tight">
-                <span>juragan99trans</span>
-                <BadgeCheck className="w-3 h-3 text-sky-400 fill-sky-400/20" />
+            <div className="flex items-center justify-between px-2.5 sm:px-3.5 py-1 sm:py-1.5 border-b border-white/10">
+              <div className="flex items-center gap-1 text-[8px] sm:text-[10px] font-bold tracking-tight truncate">
+                <span className="truncate">juragan99trans</span>
+                <BadgeCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0 text-sky-400 fill-sky-400/20" />
               </div>
-              <span className="text-[9px] font-mono text-white/50">IG Profile</span>
+              <span className="text-[7px] sm:text-[9px] font-mono text-white/50 shrink-0">Profile</span>
             </div>
 
             {/* Account Overview Uncropped Screenshot inside Phone */}
@@ -276,17 +282,17 @@ function AllMockupCollage({
                 aria-label="Select Account Overview"
                 className="block w-full text-left group/acc focus-visible:outline-none"
               >
-                <div className="p-2 bg-[#0d1015]">
+                <div className="p-1.5 sm:p-2 bg-[#0d1015]">
                   {accountItem.image && (
                     <img
                       src={accountItem.image}
                       alt={accountItem.title}
-                      className="w-full h-auto block rounded-lg"
+                      className="w-full h-auto block rounded-md sm:rounded-lg"
                     />
                   )}
                 </div>
-                <div className="px-3 pb-2.5 flex items-center justify-between text-[9px] text-white/70">
-                  <span className="font-mono uppercase tracking-wider">Account Overview</span>
+                <div className="px-2 sm:px-3 pb-1.5 sm:pb-2.5 flex items-center justify-between text-[7px] sm:text-[9px] text-white/70">
+                  <span className="font-mono uppercase tracking-wider truncate">Account</span>
                   {accountItem.followersNow && (
                     <span className="font-bold text-white">{formatNumber(accountItem.followersNow)}</span>
                   )}
@@ -301,17 +307,17 @@ function AllMockupCollage({
                 onClick={() => onSelect(campaignItem.id)}
                 onMouseEnter={() => onSelect(campaignItem.id)}
                 aria-label="Select Campaign Promo"
-                className={`block w-full text-left border-t border-white/10 p-2 transition-colors ${
+                className={`block w-full text-left border-t border-white/10 p-1.5 sm:p-2 transition-colors ${
                   selectedId === campaignItem.id ? "bg-white/10" : "hover:bg-white/5"
                 }`}
               >
-                <div className="flex items-center justify-between px-1 mb-1.5">
-                  <span className="text-[8px] font-mono uppercase tracking-widest text-white/60">
-                    Campaign Highlight
+                <div className="flex items-center justify-between px-0.5 sm:px-1 mb-1 sm:mb-1.5">
+                  <span className="text-[7px] sm:text-[8px] font-mono uppercase tracking-wider text-white/60 truncate">
+                    Campaign
                   </span>
                   {campaignItem.ticketsSold && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 text-[8px] font-mono font-bold">
-                      <Ticket className="w-2.5 h-2.5" />
+                    <span className="inline-flex items-center gap-0.5 sm:gap-1 rounded-full bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 text-[7px] sm:text-[8px] font-mono font-bold shrink-0">
+                      <Ticket className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
                       {formatNumber(campaignItem.ticketsSold)}
                     </span>
                   )}
@@ -320,15 +326,15 @@ function AllMockupCollage({
                   <img
                     src={campaignItem.image}
                     alt={campaignItem.title}
-                    className="w-full h-auto block rounded-lg"
+                    className="w-full h-auto block rounded-md sm:rounded-lg"
                   />
                 )}
               </button>
             )}
 
             {/* Bottom Home Indicator */}
-            <div className="flex justify-center py-2 bg-[#0b0d10]">
-              <div className="w-20 h-1 rounded-full bg-white/25" />
+            <div className="flex justify-center py-1.5 sm:py-2 bg-[#0b0d10]">
+              <div className="w-14 sm:w-20 h-1 rounded-full bg-white/25" />
             </div>
           </div>
         </div>
@@ -338,11 +344,11 @@ function AllMockupCollage({
           <button
             type="button"
             onClick={() => onSelect(accountItem.id)}
-            className="hidden sm:inline-flex items-center gap-1.5 absolute top-3 left-2 sm:left-4 z-30 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-lg text-[10px] font-mono font-bold text-foreground hover:scale-105 transition-transform"
+            className="inline-flex items-center gap-1 sm:gap-1.5 absolute top-0 left-0 sm:top-3 sm:left-4 z-30 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-lg text-[9px] sm:text-[10px] font-mono font-bold text-foreground hover:scale-105 transition-transform"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <TrendingUp className="w-3 h-3 text-emerald-500" />
-            +{growthPct.toFixed(1)}% Growth
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-500" />
+            +{growthPct.toFixed(1)}%
           </button>
         )}
 
@@ -360,10 +366,10 @@ function AllMockupCollage({
               }
             }}
             aria-label="Select Instagram Feed"
-            className={`social-float-card sm:absolute sm:left-0 sm:bottom-6 z-20 mt-4 sm:mt-0 w-[165px] sm:w-[150px] md:w-[162px] rounded-2xl overflow-hidden bg-background border-2 shadow-2xl cursor-pointer ${
+            className={`social-float-card absolute left-0 bottom-3 sm:bottom-6 z-20 w-[102px] sm:w-[150px] md:w-[162px] rounded-xl sm:rounded-2xl overflow-hidden bg-background border-2 shadow-2xl cursor-pointer ${
               selectedId === feedItem.id
-                ? "border-foreground ring-2 ring-foreground/20 sm:-rotate-1 scale-[1.03] z-30"
-                : "border-white/70 dark:border-zinc-700 sm:-rotate-3 hover:rotate-0 hover:scale-[1.03]"
+                ? "border-foreground ring-2 ring-foreground/20 -rotate-1 scale-[1.03] z-30"
+                : "border-white/70 dark:border-zinc-700 -rotate-3 hover:rotate-0 hover:scale-[1.03]"
             }`}
           >
             <img
@@ -371,10 +377,10 @@ function AllMockupCollage({
               alt="Instagram Feed"
               className="w-full h-auto block"
             />
-            <div className="px-2.5 py-1.5 bg-background/95 flex items-center justify-between text-[9px] font-mono">
+            <div className="px-2 py-1 sm:px-2.5 sm:py-1.5 bg-background/95 flex items-center justify-between text-[8px] sm:text-[9px] font-mono">
               <span className="font-bold uppercase tracking-wider text-foreground">Feed</span>
               {feedItem.metrics.views && (
-                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <span className="inline-flex items-center gap-0.5 sm:gap-1 text-muted-foreground">
                   <Eye className="w-2.5 h-2.5" />
                   {formatNumber(feedItem.metrics.views)}
                 </span>
@@ -397,10 +403,10 @@ function AllMockupCollage({
               }
             }}
             aria-label="Select Instagram Reel"
-            className={`social-float-card sm:absolute sm:right-0 sm:top-10 z-20 mt-4 sm:mt-0 w-[155px] sm:w-[142px] md:w-[154px] rounded-2xl overflow-hidden bg-background border-2 shadow-2xl cursor-pointer ${
+            className={`social-float-card absolute right-0 top-6 sm:top-10 z-20 w-[96px] sm:w-[142px] md:w-[154px] rounded-xl sm:rounded-2xl overflow-hidden bg-background border-2 shadow-2xl cursor-pointer ${
               selectedId === reelItem.id
-                ? "border-foreground ring-2 ring-foreground/20 sm:rotate-1 scale-[1.03] z-30"
-                : "border-white/70 dark:border-zinc-700 sm:rotate-3 hover:rotate-0 hover:scale-[1.03]"
+                ? "border-foreground ring-2 ring-foreground/20 rotate-1 scale-[1.03] z-30"
+                : "border-white/70 dark:border-zinc-700 rotate-3 hover:rotate-0 hover:scale-[1.03]"
             }`}
           >
             <div className="relative">
@@ -409,14 +415,14 @@ function AllMockupCollage({
                 alt="Instagram Reel"
                 className="w-full h-auto block"
               />
-              <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/65 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white">
-                <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
+              <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-black/65 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white">
+                <Play className="w-2 h-2 sm:w-2.5 sm:h-2.5 fill-current ml-0.5" />
               </span>
             </div>
-            <div className="px-2.5 py-1.5 bg-background/95 flex items-center justify-between text-[9px] font-mono">
+            <div className="px-2 py-1 sm:px-2.5 sm:py-1.5 bg-background/95 flex items-center justify-between text-[8px] sm:text-[9px] font-mono">
               <span className="font-bold uppercase tracking-wider text-foreground">Reels</span>
               {reelItem.metrics.views && (
-                <span className="inline-flex items-center gap-1 text-foreground font-bold">
+                <span className="inline-flex items-center gap-0.5 sm:gap-1 text-foreground font-bold">
                   <Eye className="w-2.5 h-2.5" />
                   {formatNumber(reelItem.metrics.views)}
                 </span>
@@ -430,17 +436,39 @@ function AllMockupCollage({
           <button
             type="button"
             onClick={() => onSelect(reelItem.id)}
-            className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-4 right-4 z-30 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-lg text-[10px] font-mono font-bold text-foreground hover:scale-105 transition-transform"
+            className="inline-flex items-center gap-1 sm:gap-1.5 absolute bottom-0 right-0 sm:bottom-4 sm:right-4 z-30 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-lg text-[9px] sm:text-[10px] font-mono font-bold text-foreground hover:scale-105 transition-transform"
           >
-            <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
-            {formatNumber(reelItem.metrics.likes)} Likes
+            <Heart className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-rose-500 fill-rose-500" />
+            {formatNumber(reelItem.metrics.likes)}
           </button>
         )}
       </div>
 
+      {/* Mobile Quick-Select Chips for Effortless Thumb Tapping */}
+      <div className="mt-4 flex sm:hidden flex-wrap items-center justify-center gap-1.5">
+        {quickItems.map((item) => {
+          const active = selectedId === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelect(item.id)}
+              className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider border transition-colors ${
+                active
+                  ? "bg-foreground text-background border-foreground font-bold"
+                  : "bg-background/70 text-muted-foreground border-muted/40"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Subtle Interactive Helper Caption */}
-      <p className="mt-6 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground text-center">
-        Hover atau klik item di mockup untuk lihat detail grafik
+      <p className="mt-3 sm:mt-6 text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.16em] sm:tracking-[0.2em] text-muted-foreground text-center">
+        <span className="sm:hidden">Tap item untuk lihat detail grafik</span>
+        <span className="hidden sm:inline">Hover atau klik item di mockup untuk lihat detail grafik</span>
       </p>
     </div>
   );
@@ -456,8 +484,8 @@ function CategorySpotlight({
   if (isAccountInsight(result)) {
     const growthPct = getAccountGrowthPct(result);
     return (
-      <div className="relative flex flex-col items-center justify-center py-8 px-4 sm:px-8 min-h-[460px] lg:min-h-[520px]">
-        <div className="relative w-full max-w-[430px]">
+      <div className="relative flex flex-col items-center justify-center py-6 px-3.5 sm:py-8 sm:px-8 sm:min-h-[460px] lg:min-h-[520px]">
+        <div className="relative w-full max-w-[430px] pt-2 sm:pt-0">
           {growthPct != null && (
             <div className="inline-flex items-center gap-1.5 absolute -top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-foreground text-background shadow-lg text-[10px] font-mono font-bold">
               <TrendingUp className="w-3 h-3" />
@@ -512,8 +540,8 @@ function CategorySpotlight({
   // 2. CAMPAIGN SPOTLIGHT — Floating Presentation Card
   if (isCampaignInsight(result)) {
     return (
-      <div className="relative flex flex-col items-center justify-center py-8 px-4 sm:px-8 min-h-[460px] lg:min-h-[520px]">
-        <div className="relative w-full max-w-[440px]">
+      <div className="relative flex flex-col items-center justify-center py-6 px-3.5 sm:py-8 sm:px-8 sm:min-h-[460px] lg:min-h-[520px]">
+        <div className="relative w-full max-w-[440px] pt-2 sm:pt-0">
           {result.ticketsSold && (
             <div className="inline-flex items-center gap-1.5 absolute -top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-foreground text-background shadow-lg text-[10px] font-mono font-bold">
               <Ticket className="w-3 h-3" />
@@ -552,9 +580,9 @@ function CategorySpotlight({
   // 3. REELS SPOTLIGHT — Compact iPhone Frame
   if (result.type === "reels") {
     return (
-      <div className="relative flex flex-col items-center justify-center py-6 px-4 min-h-[460px] lg:min-h-[520px]">
+      <div className="relative flex flex-col items-center justify-center py-5 px-3 sm:py-6 sm:px-4 sm:min-h-[460px] lg:min-h-[520px]">
         <div className="relative">
-          {/* Floating Left Stat */}
+          {/* Floating Left Stat (sm+) */}
           {result.metrics.views && (
             <div className="hidden sm:inline-flex items-center gap-1.5 absolute top-14 -left-10 z-20 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-xl text-[10px] font-mono font-bold">
               <Eye className="w-3 h-3" />
@@ -562,7 +590,7 @@ function CategorySpotlight({
             </div>
           )}
 
-          {/* Floating Right Stat */}
+          {/* Floating Right Stat (sm+) */}
           {result.metrics.likes && (
             <div className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-20 -right-10 z-20 px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-md border border-muted/50 shadow-xl text-[10px] font-mono font-bold">
               <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
@@ -571,10 +599,10 @@ function CategorySpotlight({
           )}
 
           {/* Compact Phone Frame */}
-          <div className="social-phone-frame w-[230px] sm:w-[250px] rounded-[2.3rem] bg-zinc-950 p-2.5 border-2 border-zinc-800">
-            <div className="rounded-[1.8rem] overflow-hidden bg-black">
-              <div className="flex items-center justify-center py-2 bg-black">
-                <div className="w-16 h-3.5 rounded-full bg-zinc-900 border border-white/10" />
+          <div className="social-phone-frame w-[205px] sm:w-[250px] rounded-[2rem] sm:rounded-[2.3rem] bg-zinc-950 p-2 sm:p-2.5 border-2 border-zinc-800">
+            <div className="rounded-[1.55rem] sm:rounded-[1.8rem] overflow-hidden bg-black">
+              <div className="flex items-center justify-center py-1.5 sm:py-2 bg-black">
+                <div className="w-14 sm:w-16 h-3 sm:h-3.5 rounded-full bg-zinc-900 border border-white/10" />
               </div>
               <div className="relative">
                 <img
@@ -586,7 +614,7 @@ function CategorySpotlight({
                   <Play className="w-3 h-3 fill-current ml-0.5" />
                 </span>
               </div>
-              <div className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-950 text-white">
+              <div className="flex items-center justify-between px-3 sm:px-3.5 py-2 sm:py-2.5 bg-zinc-950 text-white">
                 <span className="text-[10px] font-mono text-white/75">@juragan99trans</span>
                 {result.instagramUrl && (
                   <a
@@ -602,22 +630,38 @@ function CategorySpotlight({
             </div>
           </div>
         </div>
+
+        {/* Mobile inline stat pills */}
+        <div className="mt-3.5 flex sm:hidden items-center justify-center gap-2">
+          {result.metrics.views && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background border border-muted/50 text-[10px] font-mono font-bold">
+              <Eye className="w-3 h-3" />
+              {formatNumber(result.metrics.views)} Views
+            </span>
+          )}
+          {result.metrics.likes && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background border border-muted/50 text-[10px] font-mono font-bold">
+              <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+              {formatNumber(result.metrics.likes)}
+            </span>
+          )}
+        </div>
       </div>
     );
   }
 
   // 4. FEED SPOTLIGHT — Compact Instagram Post Card Mockup
   return (
-    <div className="relative flex flex-col items-center justify-center py-6 px-4 min-h-[460px] lg:min-h-[520px]">
-      <div className="relative">
+    <div className="relative flex flex-col items-center justify-center py-5 px-3 sm:py-6 sm:px-4 sm:min-h-[460px] lg:min-h-[520px]">
+      <div className="relative w-full max-w-[260px] sm:max-w-[285px]">
         {result.metrics.views && (
-          <div className="hidden sm:inline-flex items-center gap-1.5 absolute -top-3 -right-10 z-20 px-3 py-1.5 rounded-full bg-foreground text-background shadow-xl text-[10px] font-mono font-bold">
+          <div className="hidden sm:inline-flex items-center gap-1.5 absolute -top-3 -right-8 z-20 px-3 py-1.5 rounded-full bg-foreground text-background shadow-xl text-[10px] font-mono font-bold">
             <Eye className="w-3 h-3" />
             {formatNumber(result.metrics.views)} Views
           </div>
         )}
 
-        <div className="w-[260px] sm:w-[285px] rounded-2xl border border-muted/50 bg-background shadow-2xl overflow-hidden">
+        <div className="w-full rounded-2xl border border-muted/50 bg-background shadow-2xl overflow-hidden">
           {/* IG Post Header */}
           <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-muted/30">
             <div className="flex items-center gap-2">
@@ -725,11 +769,11 @@ export default function SocialResults() {
   const reelItem = socialResults.find((item): item is SocialContentBase => item.type === "reels");
 
   return (
-    <section id="social-results" className="social-results-section px-6 md:px-12 py-24 border-t border-muted">
+    <section id="social-results" className="social-results-section px-4 sm:px-6 md:px-12 py-16 md:py-24 border-t border-muted">
       {/* Header Row with Category Selector right next to RESULT */}
-      <div className="social-results-heading mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="social-results-heading mb-8 sm:mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground block mb-4">
+          <span className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground block mb-3 sm:mb-4">
             Content Performance
           </span>
           <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tighter leading-none">
@@ -737,11 +781,11 @@ export default function SocialResults() {
           </h2>
         </div>
 
-        {/* Category Selector */}
+        {/* Category Selector — single-row scrollable on mobile, inline pill bar on desktop */}
         <div
           role="tablist"
           aria-label="Filter result category"
-          className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full border border-muted/40 bg-muted/20 self-start lg:self-end"
+          className="social-tabs-scroll flex sm:inline-flex items-center gap-1 p-1 sm:p-1.5 rounded-full border border-muted/40 bg-muted/20 overflow-x-auto max-w-full flex-nowrap self-stretch sm:self-start lg:self-end"
         >
           {categoryTabs.map((tab) => {
             const Icon = tab.icon;
@@ -753,7 +797,7 @@ export default function SocialResults() {
                 type="button"
                 aria-selected={isActive}
                 onClick={() => handleCategoryChange(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-mono uppercase tracking-wider transition-all duration-300 ${
+                className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-[11px] font-mono uppercase tracking-wider transition-all duration-300 ${
                   isActive
                     ? "bg-foreground text-background font-bold shadow-sm"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60"
@@ -768,7 +812,7 @@ export default function SocialResults() {
       </div>
 
       {selectedResult ? (
-        <div className="social-results-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-8 items-stretch">
+        <div className="social-results-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-5 sm:gap-8 items-stretch">
           {/* Left Stage — Compact Layered Device Mockup Showcase */}
           <div className="social-stage-bg relative rounded-3xl border border-muted/30 overflow-hidden flex flex-col justify-center">
             <AnimatePresence mode="wait">
@@ -809,7 +853,7 @@ export default function SocialResults() {
             initial={reveal}
             animate={revealIn}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="social-results-analytics min-w-0 rounded-3xl border border-muted/30 bg-muted/10 p-5 sm:p-7 flex flex-col"
+            className="social-results-analytics min-w-0 rounded-3xl border border-muted/30 bg-muted/10 p-4 sm:p-7 flex flex-col"
             aria-live="polite"
           >
             <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -929,7 +973,7 @@ export default function SocialResults() {
               </div>
             )}
 
-            <div className="social-results-chart flex-1 min-h-[260px] w-full" aria-label={`${chartMetric} over time`}>
+            <div className="social-results-chart flex-1 min-h-[210px] sm:min-h-[260px] w-full" aria-label={`${chartMetric} over time`}>
               {chartData.length >= 2 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
